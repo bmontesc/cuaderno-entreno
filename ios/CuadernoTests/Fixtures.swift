@@ -1,20 +1,35 @@
 import Foundation
 @testable import Cuaderno
 
-/// Datos de prueba: el PLAN que va dentro de la app y una copia de seguridad hecha en la web.
+/// Los datos de ejemplo (ios/Examples, usuaria ficticia) leídos con el mismo código que la app.
 enum Fixtures {
-    static var bundle: Bundle { Bundle(for: Marker.self) }
+    static let today = "2026-12-15"
 
-    static var plan: Plan {
-        let url = Bundle.main.url(forResource: "plan", withExtension: "json")!
-        return try! PlanLoader.decode(String(contentsOf: url, encoding: .utf8))
+    static func tempDir() -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
     }
+
+    /// Copia los ejemplos a una carpeta temporal y la sincroniza con otra copia local temporal.
+    static func exampleRepo() throws -> Repository {
+        let folder = tempDir().appendingPathComponent("Cuaderno")
+        try FileManager.default.copyItem(at: Seed.examplesRoot!, to: folder)
+        let repo = Repository(folder: folder, mirrorRoot: tempDir())
+        _ = repo.sync()
+        return repo
+    }
+
+    static var data: DataSet { DataSet.load(try! exampleRepo()) }
 
     static var webExport: String {
-        try! String(contentsOf: bundle.url(forResource: "web-export", withExtension: "json")!, encoding: .utf8)
+        let url = Bundle(for: Marker.self).url(forResource: "web-export", withExtension: "json")!
+        return try! String(contentsOf: url, encoding: .utf8)
     }
 
-    static func item(_ id: String) -> Item { plan.itemsById[id]! }
+    static func session(_ id: String, in d: DataSet = data) -> PlanSession {
+        d.plans.values.flatMap { $0.days.flatMap(\.sessions) }.first { $0.id == id }!
+    }
 
     private final class Marker {}
 }

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rules.schema.json",
+  "title": "rules.json: umbrales del motor de reglas",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "defaultVariant": {
+      "type": "string"
+    },
+    "variantRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "painZone": {
+                "type": "string"
+              },
+              "painAtLeast": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "energyAtMost": {
+                "type": "integer"
+              },
+              "sleepAtMost": {
+                "type": "integer"
+              },
+              "motivationAtMost": {
+                "type": "integer"
+              },
+              "period": {
+                "type": "boolean"
+              },
+              "wantsBike": {
+                "type": "boolean"
+              }
+            },
+            "required": []
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "strength",
+                "run",
+                "bike",
+                "mobility",
+                "rest"
+              ]
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "why": {
+            "type": "string",
+            "description": "Admite {dolor} {zona} {energia} {sueno} {motivacion}"
+          }
+        },
+        "required": [
+          "id",
+          "when",
+          "variants",
+          "why"
+        ]
+      },
+      "description": "Se aplica la primera que se cumpla y cuya variante exista"
+    },
+    "insights": {
+      "type": "object",
+      "properties": {
+        "weeklyKmRampMax": {
+          "type": "number"
+        },
+        "easyRunZoneCeiling": {
+          "type": "integer"
+        },
+        "streakMinWeeks": {
+          "type": "integer"
+        },
+        "lowSleepAtMost": {
+          "type": "integer"
+        },
+        "lowSleepDays": {
+          "type": "integer"
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [
+    "variantRules"
+  ]
+}

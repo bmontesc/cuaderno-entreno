@@ -1,0 +1,56 @@
+{
+  "name": "Marta Ejemplo",
+  "sex": "female",
+  "birthYear": 1990,
+  "heightCm": 168,
+  "weightKg": 62,
+  "hrMax": 188,
+  "hrRest": 52,
+  "hrZones": [
+    {
+      "zone": 1,
+      "name": "Recuperación",
+      "min": 120,
+      "max": 134
+    },
+    {
+      "zone": 2,
+      "name": "Aeróbico suave",
+      "min": 134,
+      "max": 148
+    },
+    {
+      "zone": 3,
+      "name": "Tempo",
+      "min": 148,
+      "max": 161
+    },
+    {
+      "zone": 4,
+      "name": "Umbral",
+      "min": 161,
+      "max": 175
+    },
+    {
+      "zone": 5,
+      "name": "Máximo",
+      "min": 175,
+      "max": 188
+    }
+  ],
+  "equipment": [
+    "barra",
+    "mancuernas",
+    "kettlebell",
+    "gomas de dominada",
+    "anillas",
+    "bici de carretera"
+  ],
+  "injuries": [
+    {
+      "area": "rodilla",
+      "note": "Molestia en la rótula derecha al bajar mucho en sentadilla."
+    }
+  ],
+  "updatedAt": "2026-12-01T10:00:00.000Z"
+}

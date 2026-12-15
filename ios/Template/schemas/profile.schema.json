@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "profile.schema.json",
+  "title": "profile.json: perfil de quien entrena",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "sex": {
+      "enum": [
+        "female",
+        "male",
+        "other"
+      ]
+    },
+    "birthYear": {
+      "type": "integer"
+    },
+    "heightCm": {
+      "type": "number"
+    },
+    "weightKg": {
+      "type": "number"
+    },
+    "hrMax": {
+      "type": "integer",
+      "description": "FC máxima"
+    },
+    "hrRest": {
+      "type": "integer",
+      "description": "FC en reposo"
+    },
+    "hrZones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "min": {
+            "type": "integer"
+          },
+          "max": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "zone",
+          "min",
+          "max"
+        ]
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "injuries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area"
+        ]
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string",
+      "description": "Marca de tiempo ISO 8601 (toISOString)"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

@@ -62,21 +62,84 @@ enum Format {
         }
     }
 
-    /// Una serie en texto: "57,5×8", "4", o "5 km en 30:00 · 6:00/km". Como fmtEntry() en la web.
-    static func entry(_ item: Item?, _ e: Entry) -> String {
-        if item?.isRun == true {
-            let km = jsParseFloat(e.load.replacingFirst(",", with: ".")), min = minutes(e.count)
-            guard km > 0, min > 0 else { return "\(or(e.load)) km en \(or(e.count)) min" }
-            let p = min / km, s = Int((p.truncatingRemainder(dividingBy: 1) * 60).rounded(.toNearestOrAwayFromZero))
-            let unit = e.count.contains(":") ? "" : " min"
-            return "\(e.load) km en \(e.count)\(unit) · \(Int(p.rounded(.down))):\(pad(s))/km"
-        }
-        if item?.load != nil, !e.load.isEmpty { return "\(e.load)×\(or(e.count))" }
+    /// Una serie en texto: "57,5×8" o "8". Como fmtEntry() en la web.
+    static func entry(hasLoad: Bool, _ e: Entry) -> String {
+        if hasLoad, !e.load.isEmpty { return "\(e.load)×\(or(e.count))" }
         return or(e.count)
     }
 
-    static func entries(_ item: Item?, _ list: [Entry]) -> String {
-        list.filter(\.isFilled).map { entry(item, $0) }.joined(separator: " · ")
+    static func sets(_ ex: LoggedExercise) -> String {
+        ex.sets.filter(\.isFilled).map { entry(hasLoad: ex.load != nil, $0) }.joined(separator: " · ")
+    }
+
+    /// "5,2 km en 31:30 · 6:03/km". Como la carrera en la web.
+    static func run(km: String, time: String) -> String {
+        let k = jsParseFloat(km.replacingFirst(",", with: ".")), min = minutes(time)
+        guard k > 0, min > 0 else { return "\(or(km)) km en \(or(time)) min" }
+        let unit = time.contains(":") ? "" : " min"
+        return "\(km) km en \(time)\(unit) · \(pace(minutes: min, km: k))/km"
+    }
+
+    /// Minutos por km → "6:03".
+    static func pace(minutes: Double, km: Double) -> String {
+        let p = minutes / km, s = Int((p.truncatingRemainder(dividingBy: 1) * 60).rounded(.toNearestOrAwayFromZero))
+        return "\(Int(p.rounded(.down))):\(pad(s))"
+    }
+
+    /// 5.2 → "5,2"; 10 → "10".
+    static func decimal(_ n: Double, digits: Int = 2) -> String {
+        var t = String(format: "%.\(digits)f", n)
+        while t.contains("."), t.hasSuffix("0") { t.removeLast() }
+        if t.hasSuffix(".") { t.removeLast() }
+        return t.replacingOccurrences(of: ".", with: ",")
+    }
+
+    /// "57,5" → 57.5.
+    static func number(_ s: String?) -> Double? {
+        guard let s else { return nil }
+        let n = jsParseFloat(s.replacingFirst(",", with: "."))
+        return n.isFinite ? n : nil
+    }
+
+    /// 3300 s → "55:00"; 4350 s → "1:12:30".
+    static func duration(_ seconds: Int) -> String {
+        let h = seconds / 3600, m = seconds % 3600 / 60, s = seconds % 60
+        return h > 0 ? "\(h):\(pad(m)):\(pad(s))" : "\(m):\(pad(s))"
+    }
+
+    // MARK: - Semanas ISO
+
+    private static let isoCalendar: Calendar = {
+        var c = Calendar(identifier: .iso8601)
+        c.timeZone = .current
+        return c
+    }()
+
+    /// "2026-12-15" → "2026-W51".
+    static func week(_ iso: String) -> String {
+        guard let d = day(iso) else { return "" }
+        let c = isoCalendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: d)
+        return String(format: "%04d-W%02d", c.yearForWeekOfYear!, c.weekOfYear!)
+    }
+
+    /// Lunes de la semana de esa fecha.
+    static func weekStart(_ iso: String) -> String {
+        guard let d = day(iso) else { return iso }
+        let wd = (calendar.component(.weekday, from: d) + 5) % 7
+        return addDays(iso, -wd)
+    }
+
+    static func addDays(_ iso: String, _ n: Int) -> String {
+        guard let d = day(iso), let r = calendar.date(byAdding: .day, value: n, to: d) else { return iso }
+        let c = calendar.dateComponents([.year, .month, .day], from: r)
+        return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
+    }
+
+    /// "lunes 14" para la vista de la semana.
+    static func weekday(_ iso: String) -> String {
+        guard let d = day(iso) else { return iso }
+        let names = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
+        return "\(names[calendar.component(.weekday, from: d) - 1]) \(calendar.component(.day, from: d))"
     }
 
     private static func or(_ s: String) -> String { s.isEmpty ? "?" : s }

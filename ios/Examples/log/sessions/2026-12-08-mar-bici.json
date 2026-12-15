@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-08-mar-bici",
+  "date": "2026-12-08",
+  "week": "2026-W50",
+  "planSession": "mar-bici",
+  "type": "bike",
+  "variant": "bici",
+  "title": "Bici suave",
+  "exercises": [],
+  "feel": 3,
+  "notes": "",
+  "startedAt": "2026-12-08T17:00:00.000Z",
+  "finishedAt": "2026-12-08T17:55:00.000Z",
+  "updatedAt": "2026-12-08T17:55:00.000Z",
+  "source": "app",
+  "time": "1:05:00"
+}

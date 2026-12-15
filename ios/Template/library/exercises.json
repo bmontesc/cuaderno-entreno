@@ -1,0 +1,116 @@
+{
+  "exercises": [
+    {
+      "id": "sentadilla",
+      "name": "Sentadilla con barra",
+      "short": "Sentadilla",
+      "load": "kg",
+      "count": "reps",
+      "category": "pierna",
+      "note": "Espalda neutra, 2-3 repes en la recámara."
+    },
+    {
+      "id": "peso-muerto",
+      "name": "Peso muerto con barra",
+      "short": "Peso muerto",
+      "load": "kg",
+      "count": "reps",
+      "category": "pierna"
+    },
+    {
+      "id": "bulgara",
+      "name": "Zancada búlgara con mancuernas",
+      "short": "Búlgara",
+      "load": "kg c/u",
+      "count": "reps/pierna",
+      "category": "pierna"
+    },
+    {
+      "id": "step-up",
+      "name": "Step-up a cajón bajo",
+      "short": "Step-up",
+      "load": "kg c/u",
+      "count": "reps/pierna",
+      "category": "pierna",
+      "note": "Alternativa a la búlgara si molesta la rodilla."
+    },
+    {
+      "id": "hip-thrust",
+      "name": "Hip thrust con barra",
+      "short": "Hip thrust",
+      "load": "kg",
+      "count": "reps",
+      "category": "pierna"
+    },
+    {
+      "id": "puente-gluteo",
+      "name": "Puente de glúteo a una pierna",
+      "short": "Puente",
+      "count": "reps/pierna",
+      "category": "pierna"
+    },
+    {
+      "id": "gemelo",
+      "name": "Gemelo a una pierna",
+      "short": "Gemelo",
+      "load": "kg",
+      "count": "reps/pierna",
+      "category": "pierna"
+    },
+    {
+      "id": "dominada-goma",
+      "name": "Dominada con goma",
+      "short": "Dominada goma",
+      "load": "goma kg",
+      "count": "reps",
+      "category": "espalda",
+      "note": "Cuanto menos kg de goma, más difícil."
+    },
+    {
+      "id": "negativas",
+      "name": "Negativas de dominada",
+      "short": "Negativas",
+      "count": "seg",
+      "category": "espalda",
+      "note": "Apunta los segundos que tardas en bajar."
+    },
+    {
+      "id": "remo-barra",
+      "name": "Remo con barra",
+      "short": "Remo",
+      "load": "kg",
+      "count": "reps",
+      "category": "espalda"
+    },
+    {
+      "id": "jalon",
+      "name": "Jalón al pecho en polea",
+      "short": "Jalón",
+      "load": "kg",
+      "count": "reps",
+      "category": "espalda"
+    },
+    {
+      "id": "press-banca",
+      "name": "Press banca con mancuernas",
+      "short": "Press banca",
+      "load": "kg c/u",
+      "count": "reps",
+      "category": "empuje"
+    },
+    {
+      "id": "flexiones",
+      "name": "Flexiones",
+      "short": "Flexiones",
+      "count": "reps",
+      "category": "empuje"
+    },
+    {
+      "id": "plancha",
+      "name": "Plancha frontal",
+      "short": "Plancha",
+      "count": "seg",
+      "category": "core"
+    }
+  ]
+}

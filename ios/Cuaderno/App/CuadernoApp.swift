@@ -6,9 +6,7 @@ struct CuadernoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(model)
-                .task { await model.refreshPlan() }
+            RootView().environment(model)
         }
     }
 }

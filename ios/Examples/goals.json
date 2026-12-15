@@ -1,0 +1,113 @@
+{
+  "goals": [
+    {
+      "id": "10k-sub55",
+      "title": "10 km en menos de 55 min",
+      "category": "run",
+      "metric": "race_time",
+      "distanceKm": 10,
+      "target": 3300,
+      "unit": "s",
+      "deadline": "2027-04-18",
+      "activity": {
+        "sport": "run"
+      },
+      "longRunKm": 12,
+      "priority": 1,
+      "status": "active"
+    },
+    {
+      "id": "dominada",
+      "title": "Una dominada estricta",
+      "category": "skill",
+      "metric": "milestones",
+      "exercises": [
+        "dominada-goma",
+        "negativas"
+      ],
+      "priority": 2,
+      "status": "active",
+      "deadline": "2027-06-30",
+      "milestones": [
+        {
+          "id": "goma35",
+          "title": "4×5 con la goma de 35 kg",
+          "rule": {
+            "exercise": "dominada-goma",
+            "loadAtMost": 35,
+            "countAtLeast": 5,
+            "setsAtLeast": 4
+          }
+        },
+        {
+          "id": "goma25",
+          "title": "4×5 con la goma de 25 kg",
+          "rule": {
+            "exercise": "dominada-goma",
+            "loadAtMost": 25,
+            "countAtLeast": 5,
+            "setsAtLeast": 4
+          }
+        },
+        {
+          "id": "goma15",
+          "title": "4×5 con la goma de 15 kg",
+          "rule": {
+            "exercise": "dominada-goma",
+            "loadAtMost": 15,
+            "countAtLeast": 5,
+            "setsAtLeast": 4
+          }
+        },
+        {
+          "id": "negativas8",
+          "title": "3 negativas de 8 s",
+          "rule": {
+            "exercise": "negativas",
+            "countAtLeast": 8,
+            "setsAtLeast": 3
+          }
+        },
+        {
+          "id": "estricta",
+          "title": "1 dominada estricta",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "peso-muerto-80",
+      "title": "Peso muerto: 1RM estimado de 80 kg",
+      "category": "strength",
+      "metric": "e1rm",
+      "exercises": [
+        "peso-muerto"
+      ],
+      "target": 80,
+      "unit": "kg",
+      "deadline": "2027-03-31",
+      "priority": 3,
+      "status": "active"
+    },
+    {
+      "id": "constancia",
+      "title": "3 sesiones a la semana",
+      "category": "consistency",
+      "metric": "sessions_per_week",
+      "target": 3,
+      "unit": "sesiones",
+      "priority": 4,
+      "status": "active"
+    },
+    {
+      "id": "bici",
+      "title": "1 h de bici a la semana",
+      "category": "bike",
+      "metric": "weekly_minutes",
+      "target": 60,
+      "unit": "min",
+      "priority": 5,
+      "status": "paused"
+    }
+  ]
+}

@@ -1,151 +1,165 @@
 import Foundation
 import Observation
 
-enum Tab: String { case train, hist, stretch, plan }
+enum Tab: String { case today, week, goals, notes, settings }
 
-/// Estado de la app: el plan, los entrenos guardados y el entreno abierto.
+/// Estado de la app: la carpeta de datos, lo leído de ella y el entreno abierto.
 @MainActor @Observable
 final class AppModel {
-    var plan: Plan?
-    var planMessage = "Cargando tu rutina…"
-    var notebook = Notebook()
-    var date = Format.today() { didSet { if date != oldValue { reopen() } } }
-    private(set) var dayId: String?
-    private(set) var session = Session(date: Format.today(), day: "")
-    private(set) var saveStatus = ""
-    var tab: Tab = Tab(rawValue: UserDefaults.standard.string(forKey: "tab") ?? "") ?? .train {
-        didSet { UserDefaults.standard.set(tab.rawValue, forKey: "tab") }
-    }
+    var data = DataSet()
+    private(set) var repo: Repository?
+    private(set) var folderName: String?
+    var syncing = false
+    var syncMessage = ""
+    var tab: Tab = .today
     let timer = RestTimer()
 
-    private(set) var touched = false
-    let storage: Storage
-    private let loader: PlanLoader
+    // Hoy
+    var today = AppModel.currentDay()
+    var selectedPlanSession: String?
+    var variantOverride: [String: String] = [:]
+    var current: LogSession?
+    var resolved: ResolvedSession?
+    var choice: RuleEngine.Choice?
+    var touched = false
+    var saveStatus = ""
+    var saveTask: Task<Void, Never>?
 
-    init(storage: Storage = Storage(), loader: PlanLoader = PlanLoader()) {
-        self.storage = storage
-        self.loader = loader
-        notebook = storage.load()
-        plan = loader.local()
+    init() {
+        if let url = FolderAccess.restore() { open(url) }
     }
 
-    /// Descarga la rutina de la web; si no hay internet, se queda con la copia local.
-    func refreshPlan() async {
+    /// Hoy, salvo que las pruebas fijen otro día con CUADERNO_HOY.
+    static func currentDay() -> String { ProcessInfo.processInfo.environment["CUADERNO_HOY"] ?? Format.today() }
+
+    var hasFolder: Bool { repo != nil }
+    var needsProfile: Bool { hasFolder && data.profile == nil }
+
+    // MARK: - Carpeta
+
+    /// Carpeta elegida con el selector (iCloud Drive u otra).
+    func choose(folder url: URL) {
         do {
-            plan = try await loader.fetch()
+            try FolderAccess.remember(url)
         } catch {
-            if plan == nil { planMessage = "No se pudo cargar la rutina. Abre la app con internet." }
+            syncMessage = "No puedo guardar el acceso a esa carpeta (\(error.localizedDescription))."
+            return
+        }
+        Repository.resetMirror()
+        open(FolderAccess.restore() ?? url)
+        prepareFolder()
+    }
+
+    /// Una carpeta dentro de la app (se ve en Archivos → En mi iPhone → Cuaderno).
+    func useLocalFolder() {
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Cuaderno", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        choose(folder: url)
+    }
+
+    /// Datos de una persona ficticia para probar la app.
+    func useExample() {
+        do { choose(folder: try Seed.exampleFolder()) } catch {
+            syncMessage = "No se pudieron copiar los datos de ejemplo."
         }
     }
 
-    var currentId: String? { dayId.map { Notebook.id(date: date, day: $0) } }
-    var day: Day? { plan?.day(dayId) }
-
-    // MARK: - Entrenar
-
-    func selectDay(_ id: String) {
-        if touched { save() }
-        dayId = id
-        loadSession()
+    func forgetFolder() {
+        FolderAccess.forget()
+        Repository.resetMirror()
+        repo = nil
+        folderName = nil
+        data = DataSet()
+        current = nil
     }
 
-    private func reopen() {
-        if touched { save() }
-        if dayId != nil { loadSession() }
+    private func open(_ url: URL) {
+        repo = Repository(folder: url)
+        folderName = url.lastPathComponent
+        reload()
+        Task { await sync() }
     }
 
-    func loadSession() {
-        guard let dayId, let id = currentId else { return }
-        session = notebook.session(id) ?? Session(date: date, day: dayId)
-        touched = false
-        saveStatus = sessionState
-    }
-
-    var sessionState: String {
-        session.finishedAt != nil ? "Terminado y guardado" : session.startedAt != nil ? "Guardado" : "Sin empezar"
-    }
-
-    func value(_ item: Item, _ i: Int, _ field: Field) -> String {
-        let entries = session.entries(item.id) ?? []
-        return i < entries.count ? entries[i][field] : ""
-    }
-
-    func isDone(_ item: Item, _ i: Int) -> Bool {
-        let entries = session.entries(item.id) ?? []
-        return i < entries.count && entries[i].done
-    }
-
-    func suggestion(_ item: Item, _ i: Int, _ field: Field) -> String {
-        notebook.suggestion(item, i, field, excluding: currentId)
-    }
-
-    func lastTime(_ item: Item) -> Notebook.LastTime? { notebook.lastTime(item, excluding: currentId) }
-
-    func setValue(_ item: Item, _ i: Int, _ field: Field, _ v: String) {
-        session.set(item.id, i, field, v)
-        changed()
-    }
-
-    /// Marca la serie como hecha. Lo vacío se rellena con lo que estaba en gris y,
-    /// si es el último ejercicio del bloque, arranca el descanso.
-    func toggleDone(_ item: Item, _ i: Int, block: Block) {
-        let on = !isDone(item, i)
-        if on {
-            for f in item.fields where value(item, i, f).isEmpty {
-                let hint = suggestion(item, i, f)
-                if !hint.isEmpty { session.set(item.id, i, f, hint) }
-            }
+    private func prepareFolder() {
+        guard let repo else { return }
+        do { try Seed.prepare(repo, folder: repo.folder) } catch {
+            syncMessage = "No pude preparar la carpeta (\(error.localizedDescription))."
         }
-        session.setDone(item.id, i, on)
-        changed()
-        if on, block.items.last?.id == item.id { timer.start("Descanso", seconds: block.rest ?? 0) }
+        reload()
     }
 
-    func setFeel(_ feel: Int) {
-        session.feel = session.feel == feel ? nil : feel
-        changed()
+    // MARK: - Leer y guardar
+
+    /// Pone la copia del iPhone al día con la carpeta (en segundo plano) y vuelve a leer.
+    func sync() async {
+        guard let repo, !syncing else { return }
+        if touched { saveNow() }
+        syncing = true
+        let warnings = await Task.detached { repo.sync() }.value
+        syncing = false
+        reload()
+        let time = Date().formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        syncMessage = (["Sincronizado a las \(time)."] + warnings).joined(separator: "\n")
     }
 
-    func setNotes(_ notes: String) {
-        session.notes = notes
-        changed()
+    func reload() {
+        guard let repo else { return }
+        data = DataSet.load(repo)
+        refreshToday()
     }
 
-    /// Guarda con lo que estaba en gris y marca el entreno como terminado.
-    func finish() {
-        fillSuggestions()
-        session.finishedAt = Format.timestamp()
-        save()
+    func write<T: Encodable>(_ value: T, to path: String) throws {
+        guard let repo else { return }
+        try repo.write(path, DataWriter.encode(value))
     }
 
-    /// El resumen para Ester, después de guardar lo que estaba en gris.
-    func summaryToSend() -> String {
-        fillSuggestions()
-        save()
-        return plan.map { Notebook.summary(session, plan: $0) } ?? ""
+    func saveProfile(_ p: Profile) throws {
+        var p = p
+        p.updatedAt = Format.timestamp()
+        try write(p, to: "profile.json")
+        data.profile = p
     }
 
-    private func fillSuggestions() {
-        guard let plan else { return }
-        notebook.fillSuggestions(&session, plan: plan)
+    func saveGoals(_ goals: [Goal]) throws {
+        try write(GoalsFile(goals: goals), to: "goals.json")
+        data.goals = goals
     }
 
-    private func changed() {
-        touched = true
-        save()
+    func saveCheckin(_ c: Checkin) throws {
+        var c = c
+        c.updatedAt = Format.timestamp()
+        try write(c, to: DataWriter.checkinPath(c))
+        data.checkins[c.date] = c
+        refreshToday()
     }
 
-    func save() {
-        guard let id = currentId else { return }
-        let now = Format.timestamp()
-        if session.startedAt == nil { session.startedAt = now }
-        session.updatedAt = now
-        notebook.put(id, session)
+    func addNote(_ text: String) throws {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd'T'HH-mm-ss"
+        let name = f.string(from: Date()) + ".md"
+        try repo?.write("log/notes/\(name)", Data(text.utf8))
+        data.notes.insert(CoachNote(id: name, text: text), at: 0)
+    }
+
+    func deleteNote(_ note: CoachNote) throws {
+        try repo?.delete("log/notes/\(note.id)")
+        data.notes.removeAll { $0.id == note.id }
+    }
+
+    /// Importa el código de la web antigua y devuelve el mensaje para la pantalla.
+    func importLegacy(_ code: String) -> String {
+        guard let sessions = try? LegacyImport.sessions(fromCode: code, library: data.library) else {
+            return "Ese código no es válido. Cópialo entero otra vez."
+        }
         do {
-            try storage.save(notebook)
-            saveStatus = "Guardado " + Date().formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+            for s in sessions { try write(s, to: DataWriter.sessionPath(s)) }
         } catch {
-            saveStatus = "No se pudo guardar en el móvil. Toca Terminar para reintentar"
+            return "No se pudo guardar: \(error.localizedDescription)"
         }
+        reload()
+        return "Importados \(sessions.count) entrenos."
     }
+
+    func backupText() -> String { (try? LegacyImport.backup(data)) ?? "{}" }
 }

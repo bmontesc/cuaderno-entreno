@@ -1,0 +1,68 @@
+{
+  "id": "2026-11-02-lun-a",
+  "date": "2026-11-02",
+  "week": "2026-W45",
+  "planSession": "lun-a",
+  "type": "strength",
+  "variant": "normal",
+  "title": "Fuerza A",
+  "exercises": [
+    {
+      "id": "dominada-goma",
+      "name": "Dominada goma",
+      "load": "goma kg",
+      "count": "reps",
+      "sets": [
+        {
+          "load": "35",
+          "count": "3",
+          "done": true
+        },
+        {
+          "load": "35",
+          "count": "3",
+          "done": true
+        },
+        {
+          "load": "35",
+          "count": "3",
+          "done": true
+        },
+        {
+          "load": "35",
+          "count": "3",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "sentadilla",
+      "name": "Sentadilla",
+      "load": "kg",
+      "count": "reps",
+      "sets": [
+        {
+          "load": "37",
+          "count": "10",
+          "done": true
+        },
+        {
+          "load": "37",
+          "count": "10",
+          "done": true
+        },
+        {
+          "load": "37",
+          "count": "10",
+          "done": true
+        }
+      ]
+    }
+  ],
+  "feel": 3,
+  "notes": "",
+  "startedAt": "2026-11-02T17:00:00.000Z",
+  "finishedAt": "2026-11-02T17:55:00.000Z",
+  "updatedAt": "2026-11-02T17:55:00.000Z",
+  "source": "app"
+}
