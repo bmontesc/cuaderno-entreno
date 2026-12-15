@@ -20,6 +20,7 @@ final class AppModel {
     var corosMessage = ""
     var corosLastSync: Date?
     var corosSession: URLSession = .shared
+    var healthMessage = ""
 
     // Hoy
     var today = AppModel.currentDay()
@@ -109,6 +110,7 @@ final class AppModel {
         let time = Date().formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
         syncMessage = (["Sincronizado a las \(time)."] + warnings).joined(separator: "\n")
         await syncCoros()
+        await syncHealth()
     }
 
     func reload() {

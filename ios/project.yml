@@ -14,7 +14,8 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Cuaderno
+      - path: Cuaderno
+        excludes: ["Entitlements/*"]
       - path: Template
         type: folder
         buildPhase: resources
@@ -24,6 +25,12 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bmontesc.cuaderno
+        # Apple Salud: NO por defecto para que se instale seguro con un Apple ID gratis. Ver README.
+        HEALTHKIT: NO
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) HEALTH_$(HEALTHKIT)"
+        CODE_SIGN_ENTITLEMENTS: Cuaderno/Entitlements/Health-$(HEALTHKIT).entitlements
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "Para leer los entrenos que guarda tu reloj (carreras, bici y fuerza) y apuntarlos en tu cuaderno."
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Para guardar en Salud los entrenos de fuerza que terminas en el cuaderno."
         PRODUCT_NAME: Cuaderno
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
