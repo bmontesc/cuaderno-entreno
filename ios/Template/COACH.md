@@ -18,7 +18,8 @@ Lee este archivo entero antes de tocar nada. Los esquemas exactos están en `sch
 | `log/sessions/*.json` | app | Entrenos hechos. **No los edites.** |
 | `log/checkins/AAAA-MM-DD.json` | app | Check-in diario. **No los edites.** |
 | `log/notes/*.md` | app | Notas libres que te deja. |
-| `coros/` | app | Actividades del reloj (cuando esté activado). |
+| `coros/activities.json` | app | Actividades del reloj COROS (si está conectado): fecha, deporte, km, tiempo, FC media y máxima. |
+| `coros/activities/<id>.json` | app | Detalle de carreras y bici: parciales por km con FC, tiempo en zonas y recorrido GPS. |
 
 La app reescribe `profile.json` y `goals.json` cuando la persona los edita en el iPhone, y **solo conserva los campos del esquema**: lo que quieras añadir, ponlo en `notes`.
 
@@ -70,11 +71,24 @@ Condiciones (`when`, todas deben cumplirse): `painZone`, `painAtLeast`, `energyA
 
 Si añades una variante nueva (por ejemplo `hombro`), añade también la regla que la elige.
 
+## El reloj (COROS)
+
+Si la persona conecta su cuenta de COROS, la app descarga sus actividades a `coros/` y además:
+
+- Rellena la carrera o la bici del plan de ese día (km y tiempo) si no lo apuntó a mano. Si el plan no tenía nada, crea un registro suelto con `"source": "coros"`.
+- Añade `watch` (duración, FC media y máxima, km) al entreno de ese día, también a los de fuerza.
+
+Úsalo para revisar si los rodajes suaves fueron de verdad suaves (FC frente a `profile.hrZones`) y para el volumen real de la semana.
+
+## Insights (rules.json → insights)
+
+La app enseña tarjetas automáticas con estos umbrales: `weeklyKmRampMax` (subida máxima de km de una semana a otra, 0,12 = 12 %), `easyRunZoneCeiling` (zona máxima de un rodaje suave), `lowSleepAtMost` y `lowSleepDays` (noches malas en 7 días), `streakMinWeeks` (racha que se celebra). También avisa de récords y de si cada objetivo llega a tiempo. Ajusta los umbrales a la persona.
+
 ## Objetivos (goals.json)
 
 | category | metric | target | La app enseña |
 |---|---|---|---|
-| `run` | `race_time` | segundos (`distanceKm` aparte) | Previsión (Riegel) con las carreras de 6 semanas, tirada larga frente a `longRunKm`, km por semana y cuenta atrás. |
+| `run` | `race_time` | segundos (`distanceKm` aparte) | Previsión (Riegel) con las carreras de 6 semanas, tirada larga frente a `longRunKm`, km por semana, ritmo en zona 2 y cuenta atrás. |
 | `strength` | `e1rm` o `reps_at_load` | kg o repeticiones (con `load`) | 1RM estimado (Epley) o repeticiones con esa carga, de los `exercises`. |
 | `skill` | `milestones` | | Escalera de hitos. Con `rule`, la app marca el hito sola al verlo en los registros. |
 | `consistency` | `sessions_per_week` | sesiones | Hechas frente a planificadas, por semana. |

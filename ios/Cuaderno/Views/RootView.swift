@@ -29,6 +29,8 @@ struct RootView: View {
                 .tag(Tab.today)
             Screen { WeekView() }.tabItem { Label("Semana", systemImage: "calendar") }.tag(Tab.week)
             Screen { GoalsView() }.tabItem { Label("Objetivos", systemImage: "target") }.tag(Tab.goals)
+            ActivitiesView().tabItem { Label("Actividades", systemImage: "map") }.tag(Tab.activities)
+            Screen { InsightsView() }.tabItem { Label("Insights", systemImage: "lightbulb") }.tag(Tab.insights)
             Screen { NotesView() }.tabItem { Label("Notas", systemImage: "text.bubble") }.tag(Tab.notes)
             SettingsView().tabItem { Label("Ajustes", systemImage: "gearshape") }.tag(Tab.settings)
         }

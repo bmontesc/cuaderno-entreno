@@ -80,6 +80,23 @@ final class MainFlowUITests: XCTestCase {
         tab("Ajustes", shot: "11-ajustes")
     }
 
+    /// Actividades de COROS (de los datos de ejemplo) e insights.
+    func testActivitiesAndInsights() throws {
+        app.launchEnvironment["CUADERNO_CARPETA"] = try exampleCopy()
+        app.launchEnvironment["CUADERNO_HOY"] = "2026-12-17"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Hola, Marta Ejemplo"].waitForExistence(timeout: 8))
+        tab("Actividades", shot: "12-actividades")
+        app.staticTexts["Rodaje suave"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Parciales"].waitForExistence(timeout: 5))
+        sleep(3)
+        shot("13-actividad-mapa")
+        app.swipeUp()
+        shot("14-actividad-parciales")
+        tab("Insights", shot: "15-insights")
+        XCTAssertTrue(app.staticTexts["Rodaje suave demasiado rápido"].exists)
+    }
+
     // MARK: - Ayudas
 
     private var dir: String { ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] ?? NSTemporaryDirectory() }
@@ -95,8 +112,15 @@ final class MainFlowUITests: XCTestCase {
         return dest.path
     }
 
+    /// Con más de 5 pestañas, iOS mete las últimas en «Más».
     private func tab(_ name: String, shot name2: String?) {
-        app.tabBars.buttons[name].tap()
+        let direct = app.tabBars.buttons[name]
+        if direct.exists {
+            direct.tap()
+        } else {
+            app.tabBars.buttons["Más"].tap()
+            app.staticTexts[name].firstMatch.tap()
+        }
         if let name2 { shot(name2) }
     }
 

@@ -15,8 +15,8 @@ struct GoalProgressTests {
 
     @Test func runPredictionUsesRecentRuns() {
         let s = GoalProgress.run(goal("10k-sub55"), log: d.logbook, today: Fixtures.today)
-        // Mejor previsión de las 6 últimas semanas: 8 km en 50:45 (13 dic) llevados a 10 km.
-        #expect(s.predicted == GoalProgress.riegel(seconds: 3045, km: 8, toKm: 10))
+        // Mejor previsión de las 6 últimas semanas: 6 km en 36:40 (15 dic) llevados a 10 km.
+        #expect(s.predicted == GoalProgress.riegel(seconds: 2200, km: 6, toKm: 10))
         #expect(s.longestRecentKm == 10)
         #expect(s.requiredLongKm == 12)
         #expect(s.daysLeft == 124)
@@ -24,7 +24,7 @@ struct GoalProgressTests {
     }
 
     @Test func strengthE1rmFromDeadlifts() {
-        let p = GoalProgress.strength(goal("peso-muerto-80"), log: d.logbook)
+        let p = GoalProgress.strength(goal("peso-muerto-95"), log: d.logbook)
         #expect(p.count == 8)
         #expect(abs(p.last!.value - 72.5 * 1.2) < 0.001)
     }
@@ -38,7 +38,7 @@ struct GoalProgressTests {
     @Test func consistencyCountsDoneVsPlanned() {
         let w = GoalProgress.consistency(log: d.logbook, plans: d.plans, today: Fixtures.today)
         #expect(w.last?.week == "2026-12-14")
-        #expect(w.last?.done == 1)
+        #expect(w.last?.done == 2)
         #expect(w.last?.planned == 6)
     }
 
@@ -46,8 +46,10 @@ struct GoalProgressTests {
         let p = Fixtures.session("w51-lun-a", in: d)
         #expect(SessionStatus.of(p, date: "2026-12-14", log: d.logbook, today: Fixtures.today) == .done)
         let run = Fixtures.session("w51-mar-rodaje", in: d)
-        #expect(SessionStatus.of(run, date: "2026-12-15", log: d.logbook, today: Fixtures.today) == .today)
-        #expect(SessionStatus.of(run, date: "2026-12-15", log: d.logbook, today: "2026-12-16") == .missed)
+        #expect(SessionStatus.of(run, date: "2026-12-15", log: d.logbook, today: Fixtures.today) == .done)
+        let mob = Fixtures.session("w51-mie-movilidad", in: d)
+        #expect(SessionStatus.of(mob, date: "2026-12-16", log: d.logbook, today: "2026-12-16") == .today)
+        #expect(SessionStatus.of(mob, date: "2026-12-16", log: d.logbook, today: "2026-12-17") == .missed)
     }
 }
 

@@ -14,5 +14,12 @@
   "updatedAt": "2026-12-06T17:55:00.000Z",
   "source": "app",
   "distanceKm": 10,
-  "time": "65:30"
+  "time": "65:30",
+  "watch": {
+    "source": "coros",
+    "id": "40000620261206",
+    "seconds": 3930,
+    "avgHR": 143,
+    "distanceKm": 10
+  }
 }

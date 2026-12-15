@@ -15,6 +15,8 @@ struct DataSet: Equatable {
     /// Por fecha.
     var checkins: [String: Checkin] = [:]
     var notes: [CoachNote] = []
+    /// coros/activities.json, de la más nueva a la más vieja.
+    var activities: [Activity] = []
     var warnings: [String] = []
 
     static func load(_ repo: Repository) -> DataSet {
@@ -34,6 +36,8 @@ struct DataSet: Equatable {
         }
         d.coachTexts = texts("coach", repo)
         d.notes = texts("log/notes", repo)
+        d.activities = (d.decode(ActivityFile.self, "coros/activities.json", repo)?.activities ?? [])
+            .sorted { $0.start > $1.start }
         return d
     }
 

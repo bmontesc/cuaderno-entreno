@@ -9,7 +9,8 @@ struct RepositoryTests {
         #expect(d.profile?.name == "Marta Ejemplo")
         #expect(d.goals.count == 5)
         #expect(Set(d.plans.keys) == ["2026-W51", "2026-W52"])
-        #expect(d.logbook.sessions.count == 28)
+        #expect(d.logbook.sessions.count == 29)
+        #expect(d.activities.count == 9)
         #expect(d.sessions(on: Fixtures.today).map(\.id) == ["w51-mar-rodaje"])
         #expect(d.notes.count == 1 && d.coachTexts.count == 2)
     }

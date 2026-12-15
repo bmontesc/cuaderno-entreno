@@ -76,6 +76,7 @@ struct Logbook: Equatable {
             let km = s.distanceKm.map { Format.decimal($0) } ?? ""
             lines.append("\(s.type.name): \(Format.run(km: km, time: s.time ?? ""))")
         }
+        if let w = s.watch { lines.append(w.text) }
         if let checkin { lines.append(checkinLine(checkin)) }
         if let v = s.variant, v != "normal", let why = s.variantWhy { lines.append("Por qué: \(why)") }
         if let f = s.feel, feel.indices.contains(f - 1) { lines.append("Sensación: \(feel[f - 1])") }

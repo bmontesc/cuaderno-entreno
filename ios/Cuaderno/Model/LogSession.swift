@@ -20,8 +20,10 @@ struct LogSession: Codable, Equatable, Identifiable {
     var startedAt: String?
     var finishedAt: String?
     var updatedAt: String?
-    /// "app" o "v0" (importado de la web).
+    /// "app", "v0" (importado de la web) o "coros" (creado con una actividad del reloj).
     var source: String?
+    /// Lo que grabó el reloj (COROS o Salud).
+    var watch: WatchData?
 
     var isFinished: Bool { finishedAt != nil }
 

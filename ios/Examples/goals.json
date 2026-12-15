@@ -76,14 +76,14 @@
       ]
     },
     {
-      "id": "peso-muerto-80",
-      "title": "Peso muerto: 1RM estimado de 80 kg",
+      "id": "peso-muerto-95",
+      "title": "Peso muerto: 1RM estimado de 95 kg",
       "category": "strength",
       "metric": "e1rm",
       "exercises": [
         "peso-muerto"
       ],
-      "target": 80,
+      "target": 95,
       "unit": "kg",
       "deadline": "2027-03-31",
       "priority": 3,
