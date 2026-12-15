@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuaderno de entreno</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuaderno">
+<meta name="theme-color" content="#ECEFF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F151B" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow logbook column; sticky tabs, day picker as bumper-plate chips, rest timer docked at the bottom */
+:root {
+  --bg: #ECEFF2; --surface: #FFFFFF; --sunk: #F4F6F8; --ink: #16212C; --muted: #5B6976;
+  --line: #D3D9DF; --accent: #2251C9; --on-accent: #FFFFFF; --done: #1C7F4E; --warn: #B4441F;
+  --dayA: #2251C9; --dayB: #C8322B; --dayC: #B88C00; --dayR: #2E8456;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F151B; --surface: #18212A; --sunk: #131B22; --ink: #E7ECF1; --muted: #98A6B3;
+  --line: #2A3743; --accent: #7096F2; --on-accent: #0F151B; --done: #4CC98A; --warn: #F08A63;
+  --dayA: #7096F2; --dayB: #F0726B; --dayC: #E9C24A; --dayR: #5CC28C; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F151B; --surface: #18212A; --sunk: #131B22; --ink: #E7ECF1; --muted: #98A6B3;
+  --line: #2A3743; --accent: #7096F2; --on-accent: #0F151B; --done: #4CC98A; --warn: #F08A63;
+  --dayA: #7096F2; --dayB: #F0726B; --dayC: #E9C24A; --dayR: #5CC28C; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg); }
+.wrap { max-width: 560px; margin: 0 auto; padding-block: 18px 120px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; text-wrap: balance; }
+h1 { font-size: 34px; line-height: 1; letter-spacing: .01em; }
+h2 { font-size: 22px; }
+h3 { font-size: 20px; line-height: 1.1; }
+p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font: 600 12px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+header.top { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+header.top label { display: grid; gap: 4px; }
+input[type="date"] { background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 8px; font-size: 16px; }
+
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding-block: 6px;
+  border-bottom: 1px solid var(--line); }
+nav.tabs button { border: 0; background: none; padding: 8px 2px; border-radius: 8px;
+  font: 600 15px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+nav.tabs button[aria-selected="true"] { color: var(--ink); background: var(--surface); }
+
+section { display: grid; gap: 14px; }
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  display: grid; gap: 6px; }
+.days { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.day { display: grid; grid-template-columns: 40px 1fr; gap: 2px 10px; align-items: center; text-align: left;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 10px; }
+.day.on { border-color: var(--plate); }
+.plate { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; background: var(--plate);
+  color: var(--surface); display: grid; place-items: center; font: 700 20px/1 var(--display);
+  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--surface) 25%, transparent); }
+.dname { font: 700 17px/1.05 var(--display); min-width: 0; }
+.dmeta { font-size: 13px; color: var(--muted); }
+.status { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.status b { font-family: var(--display); font-size: 24px; }
+
+.block { display: grid; gap: 8px; }
+.block.group { border-left: 3px solid var(--plate, var(--accent)); padding-left: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+  display: grid; gap: 8px; min-width: 0; }
+.card .head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.target { font: 700 18px/1 var(--display); color: var(--accent); white-space: nowrap; }
+.last { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.grid { display: grid; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
+.grid.two { grid-template-columns: 24px 1fr 1fr 48px; }
+.grid.one { grid-template-columns: 24px 1fr 48px; }
+.grid .lab { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.grid .n { color: var(--muted); font-weight: 600; text-align: center; }
+.grid input { width: 100%; min-width: 0; background: var(--sunk); border: 1px solid var(--line);
+  border-radius: 8px; padding: 9px 10px; font-size: 17px; font-variant-numeric: tabular-nums; }
+.chk { height: 42px; border-radius: 8px; border: 1px solid var(--line); background: var(--sunk);
+  font-size: 20px; color: var(--muted); }
+.chk[aria-pressed="true"] { background: var(--done); border-color: var(--done); color: var(--surface); }
+
+.feel { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 12px;
+  font-size: 15px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+textarea { width: 100%; min-height: 80px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px; font-size: 16px; resize: vertical; box-sizing: border-box; }
+.primary { border: 0; background: var(--accent); color: var(--on-accent); border-radius: 12px;
+  padding: 14px; font: 700 20px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.ghost { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 12px; }
+.danger { color: var(--warn); }
+
+.hist { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+  display: grid; gap: 6px; }
+.hist .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.hist ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.hist li { font-size: 15px; }
+.badge { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--plate); color: var(--surface); font: 700 15px/1 var(--display); margin-right: 6px; }
+
+.list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.list li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+  display: grid; gap: 4px; }
+.stretch { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.stretch .ghost { grid-row: span 2; font-variant-numeric: tabular-nums; }
+
+.timer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--ink); color: var(--bg);
+  padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.timer .in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.timer .lbl { flex: 1; min-width: 0; }
+.timer .clock { font: 700 34px/1 var(--display); font-variant-numeric: tabular-nums; }
+.timer button { border: 1px solid color-mix(in srgb, var(--bg) 40%, transparent); background: none;
+  color: var(--bg); border-radius: 8px; padding: 8px 10px; }
+@media (prefers-reduced-motion: no-preference) { .chk, .day, .chip { transition: background .15s, border-color .15s; } }
+[hidden] { display: none !important; }
+html, body { overflow-x: hidden; }
+body { margin: 0; -webkit-tap-highlight-color: transparent; }
+.wrap { grid-template-columns: minmax(0, 1fr); }
+.wrap > * { min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools .ghost { flex: 1 1 auto; }
+.import { display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Con Ester Oides</p>
+      <h1>Cuaderno de entreno</h1>
+    </div>
+    <label class="small muted">Fecha
+      <input type="date" id="date">
+    </label>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="train" aria-selected="true">Entrenar</button>
+    <button role="tab" data-tab="hist" aria-selected="false">Historial</button>
+    <button role="tab" data-tab="stretch" aria-selected="false">Estirar</button>
+    <button role="tab" data-tab="plan" aria-selected="false">Plan</button>
+  </nav>
+  <section id="train"><p class="muted">Cargando tu rutina…</p></section>
+  <section id="hist" hidden></section>
+  <section id="stretch" hidden></section>
+  <section id="plan" hidden></section>
+</div>
+<div class="timer" id="timer" hidden>
+  <div class="in">
+    <div class="lbl"><p class="eyebrow" id="tLabel" style="color:inherit;opacity:.75">Descanso</p>
+      <p class="clock" id="tClock">0:00</p></div>
+    <button id="tPlus">+15 s</button>
+    <button id="tStop">Parar</button>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const clone = (o) => JSON.parse(JSON.stringify(o ?? {}));
+const today = () => new Date().toLocaleDateString('sv');
+const FEEL = ['Muy fácil', 'Fácil', 'Bien', 'Duro', 'Muy duro'];
+const S = { db: null, plan: null, sessions: [], day: null, date: today(), session: null,
+  sessionId: null, touched: false, saving: Promise.resolve(), saveTimer: null, tab: 'train' };
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false)
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+const fmtDate = (iso) => new Date(iso + 'T12:00').toLocaleDateString('es-ES',
+  { weekday: 'short', day: 'numeric', month: 'short' });
+const daysAgo = (iso) => Math.round((new Date(today() + 'T12:00') - new Date(iso + 'T12:00')) / 864e5);
+const allItems = () => (S.plan?.days || []).flatMap((d) => d.blocks.flatMap((b) => b.items));
+
+function parseMin(v) {
+  const p = String(v || '').trim().replace("'", ':').split(':').map(Number);
+  if (p.some((x) => !Number.isFinite(x))) return NaN;
+  return p.length === 3 ? p[0] * 60 + p[1] + p[2] / 60 : p.length === 2 ? p[0] + p[1] / 60 : p[0];
+}
+function fmtEntry(item, e) {
+  if (item.fmt === 'run') {
+    const km = parseFloat(String(e.load).replace(',', '.')), min = parseMin(e.count);
+    if (!(km > 0) || !(min > 0)) return `${e.load || '?'} km en ${e.count || '?'} min`;
+    const p = min / km, s = Math.round((p % 1) * 60);
+    return `${e.load} km en ${e.count}${String(e.count).includes(':') ? '' : ' min'} · ${Math.floor(p)}:${String(s).padStart(2, '0')}/km`;
+  }
+  return item.load && e.load ? `${e.load}×${e.count || '?'}` : `${e.count || '?'}`;
+}
+const filled = (arr) => (arr || []).filter((e) => e && (e.load || e.count));
+function lastTime(item) {
+  for (const s of S.sessions) {
+    if (s.id === S.sessionId) continue;
+    const f = filled(s.data.log?.[item.id]);
+    if (f.length) return { date: s.data.date, entries: s.data.log[item.id], text: f.map((e) => fmtEntry(item, e)).join(' · ') };
+  }
+  return null;
+}
+
+/* ---------- saving ---------- */
+function setStatus(t) { document.querySelectorAll('.saveState').forEach((el) => { el.textContent = t; }); }
+function scheduleSave() {
+  S.touched = true; setStatus('Guardando…');
+  clearTimeout(S.saveTimer); S.saveTimer = setTimeout(save, 700);
+}
+function save() {
+  clearTimeout(S.saveTimer);
+  const id = S.sessionId, now = new Date().toISOString();
+  S.session.startedAt ||= now;
+  const body = { ...clone(S.session), updatedAt: now };
+  S.saving = S.saving.then(() => S.db.doc('sessions/' + id).set(body)).then(
+    () => setStatus('Guardado ' + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })),
+    () => setStatus('No se pudo guardar en el móvil. Toca Terminar para reintentar'));
+}
+function loadSession() {
+  S.sessionId = `${S.date}-${S.day}`;
+  const found = S.sessions.find((s) => s.id === S.sessionId);
+  S.session = found ? clone(found.data)
+    : { date: S.date, day: S.day, log: {}, feel: null, notes: '', startedAt: null, finishedAt: null };
+  S.touched = false;
+}
+function setVal(item, i, field, v) {
+  const log = (S.session.log[item.id] ||= []);
+  while (log.length <= i) log.push({ load: '', count: '', done: false });
+  log[i][field] = v; scheduleSave();
+}
+
+/* ---------- timer ---------- */
+const T = { end: 0, id: null, next: null };
+function startTimer(label, secs, next) {
+  if (!secs) return;
+  clearInterval(T.id); T.end = Date.now() + secs * 1000; T.next = next || null;
+  $('#tLabel').textContent = label; $('#timer').hidden = false; tick(); T.id = setInterval(tick, 250);
+}
+function tick() {
+  const left = Math.max(0, Math.ceil((T.end - Date.now()) / 1000));
+  $('#tClock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  if (left > 0) return;
+  clearInterval(T.id);
+  try { navigator.vibrate?.(300); } catch (e) {}
+  const next = T.next; T.next = null;
+  if (next) return next();
+  $('#tLabel').textContent = '¡Vamos!';
+  setTimeout(() => { if (Date.now() >= T.end) $('#timer').hidden = true; }, 2500);
+}
+$('#tPlus').onclick = () => { T.end = Math.max(T.end, Date.now()) + 15000; clearInterval(T.id); T.id = setInterval(tick, 250); tick(); };
+$('#tStop').onclick = () => { clearInterval(T.id); T.next = null; $('#timer').hidden = true; };
+
+/* ---------- Entrenar ---------- */
+function dayButton(d) {
+  const last = S.sessions.find((s) => s.data.day === d.id && s.data.date <= S.date && s.id !== `${S.date}-${d.id}`);
+  const meta = last ? (daysAgo(last.data.date) === 0 ? 'Hoy' : `Hace ${daysAgo(last.data.date)} d`)
+    : (d.optional ? 'Opcional' : 'Sin hacer aún');
+  return h('button', { class: 'day' + (S.day === d.id ? ' on' : ''), style: `--plate:var(--day${d.id})`,
+    'aria-pressed': String(S.day === d.id),
+    onclick: () => { if (S.touched) save(); S.day = d.id; loadSession(); renderTrain(); } },
+    h('span', { class: 'plate' }, d.id), h('span', { class: 'dname' }, d.name), h('span', { class: 'dmeta' }, meta));
+}
+function exerciseCard(item, block, idx) {
+  const log = S.session.log[item.id] || [], last = lastTime(item);
+  const cls = item.load ? 'grid two' : 'grid one';
+  const rows = [h('span', { class: 'lab' }, ''), item.load && h('span', { class: 'lab' }, item.load),
+    h('span', { class: 'lab' }, item.count), h('span', { class: 'lab' }, '')];
+  for (let i = 0; i < item.sets; i++) {
+    const e = log[i] || {}, prev = last?.entries?.[i] || {};
+    const inp = (field, mode, hint) => h('input', { id: `in-${item.id}-${i}-${field}`, inputmode: mode,
+      value: e[field] || '', placeholder: hint || '', 'aria-label': `Serie ${i + 1} ${field === 'load' ? item.load : item.count}`,
+      oninput: (ev) => setVal(item, i, field, ev.target.value) });
+    const chk = h('button', { class: 'chk', 'aria-pressed': String(!!e.done), 'aria-label': `Serie ${i + 1} hecha`,
+      onclick: (ev) => {
+        const on = ev.currentTarget.getAttribute('aria-pressed') !== 'true';
+        ev.currentTarget.setAttribute('aria-pressed', String(on));
+        if (on) for (const f of ['load', 'count']) {
+          const el = document.getElementById(`in-${item.id}-${i}-${f}`);
+          if (el && !el.value && el.placeholder) { el.value = el.placeholder; setVal(item, i, f, el.value); }
+        }
+        setVal(item, i, 'done', on);
+        const lastInBlock = idx === block.items.length - 1;
+        if (on && lastInBlock) startTimer('Descanso', block.rest);
+      } }, '✓');
+    rows.push(h('span', { class: 'n' }, i + 1), item.load && inp('load', 'decimal', prev.load || item.loadHint),
+      inp('count', item.fmt === 'run' ? 'text' : 'numeric', prev.count || item.reps), chk);
+  }
+  return h('div', { class: 'card' },
+    h('div', { class: 'head' }, h('h3', null, item.name), h('span', { class: 'target' }, item.target)),
+    item.note && h('p', { class: 'small muted' }, item.note),
+    last && h('p', { class: 'last' }, `Última vez (${fmtDate(last.date)}): ${last.text}`),
+    h('div', { class: cls }, rows));
+}
+function renderTrain() {
+  const root = $('#train'); root.replaceChildren();
+  const p = S.plan; if (!p) return root.append(h('p', { class: 'muted' }, S.planMsg || 'Cargando tu rutina…'));
+  if (p.coachNote) root.append(h('aside', { class: 'note' }, h('p', { class: 'eyebrow' }, 'Nota de Ester'), h('p', null, p.coachNote)));
+  root.append(h('div', { class: 'days' }, p.days.map(dayButton)));
+  const day = p.days.find((d) => d.id === S.day);
+  if (!day) return root.append(h('p', { class: 'muted' }, 'Elige qué toca hoy y apunta cada serie: se guarda sola.'));
+  root.append(h('div', { class: 'status' }, h('b', null, day.title || day.name),
+    h('span', { class: 'small muted saveState' }, sessionState())));
+  if (day.intro) root.append(h('p', { class: 'small muted' }, day.intro));
+  for (const b of day.blocks) {
+    const group = b.items.length > 1;
+    root.append(h('div', { class: 'block' + (group ? ' group' : ''), style: `--plate:var(--day${day.id})` },
+      group && h('p', { class: 'eyebrow' }, b.label), b.items.map((it, i) => exerciseCard(it, b, i))));
+  }
+  root.append(finishBox());
+}
+function finishBox() {
+  const feel = h('div', { class: 'feel' }, FEEL.map((f, i) => h('button', { class: 'chip', 'aria-pressed': String(S.session.feel === i + 1),
+    onclick: () => { S.session.feel = S.session.feel === i + 1 ? null : i + 1; scheduleSave();
+      [...feel.children].forEach((c, j) => c.setAttribute('aria-pressed', String(S.session.feel === j + 1))); } }, f)));
+  const btn = h('button', { class: 'primary', onclick: () => {
+    S.session.finishedAt = new Date().toISOString(); save(); btn.textContent = 'Guardado. ¡A estirar!';
+    setTimeout(() => showTab('stretch'), 900); } }, S.session.finishedAt ? 'Terminado ✓ (guardar cambios)' : 'Terminar entreno');
+  const send = h('button', { class: 'ghost', onclick: () => sendText(summary(S.session), send) }, 'Enviar a Ester');
+  return h('div', { class: 'card' }, h('h3', null, '¿Cómo ha ido?'), feel,
+    h('textarea', { id: 'notes', placeholder: 'Notas para Ester: molestias, qué te costó, qué cambiarías…',
+      value: S.session.notes || '', oninput: (e) => { S.session.notes = e.target.value; scheduleSave(); } }), btn, send,
+    h('p', { class: 'small muted saveState' }, sessionState()));
+}
+function sessionState() {
+  return S.session.finishedAt ? 'Terminado y guardado' : S.session.startedAt ? 'Guardado' : 'Sin empezar';
+}
+
+/* ---------- Historial ---------- */
+function renderHist() {
+  const root = $('#hist'); root.replaceChildren(h('h2', null, 'Historial'), histTools());
+  if (!S.sessions.length) return root.append(h('p', { class: 'muted' },
+    'Aún no hay entrenos. Los que apuntes se guardan en este móvil; envíaselos a Ester desde aquí.'));
+  const byId = Object.fromEntries(allItems().map((i) => [i.id, i]));
+  for (const s of S.sessions) {
+    const d = s.data, day = S.plan?.days.find((x) => x.id === d.day);
+    const lines = Object.entries(d.log || {}).filter(([, a]) => filled(a).length)
+      .map(([id, a]) => h('li', null, h('b', null, (byId[id]?.short || byId[id]?.name || id) + ': '),
+        filled(a).map((e) => fmtEntry(byId[id] || {}, e)).join(' · ')));
+    let armed = false;
+    const del = h('button', { class: 'ghost small danger', onclick: () => {
+      if (!armed) { armed = true; del.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { armed = false; del.textContent = 'Borrar'; }, 4000); return; }
+      S.db.doc('sessions/' + s.id).delete().catch(() => { del.textContent = 'No se pudo borrar'; }); } }, 'Borrar');
+    root.append(h('div', { class: 'hist' },
+      h('div', { class: 'row' }, h('span', null, h('span', { class: 'badge', style: `--plate:var(--day${d.day})` }, d.day),
+        h('b', null, fmtDate(d.date)), ' ', h('span', { class: 'muted small' }, day?.name || '')), del),
+      d.feel && h('p', { class: 'small muted' }, `Sensación: ${FEEL[d.feel - 1]}${d.finishedAt ? '' : ' · sin terminar'}`),
+      lines.length ? h('ul', null, lines) : h('p', { class: 'small muted' }, 'Sin series apuntadas'),
+      d.notes && h('p', { class: 'small' }, '“' + d.notes + '”')));
+  }
+}
+
+/* ---------- Estirar y Plan ---------- */
+function renderStretch() {
+  const root = $('#stretch'); root.replaceChildren(h('h2', null, 'Estiramientos'));
+  const st = S.plan?.stretches; if (!st) return root.append(h('p', { class: 'muted' }, 'Cargando…'));
+  root.append(h('p', { class: 'small muted' }, S.plan.stretchIntro || ''));
+  root.append(h('ul', { class: 'list' }, st.map((x) => h('li', { class: 'stretch' },
+    h('b', null, x.name),
+    h('button', { class: 'ghost', onclick: () => startTimer(x.name + (x.sides > 1 ? ' · lado 1' : ''), x.seconds,
+      x.sides > 1 ? () => startTimer(x.name + ' · lado 2', x.seconds) : null) },
+      `▶ ${x.seconds} s${x.sides > 1 ? ' ×2' : ''}`),
+    h('span', { class: 'small muted' }, x.how)))));
+}
+function renderPlan() {
+  const root = $('#plan'); root.replaceChildren();
+  const p = S.plan; if (!p) return root.append(h('p', { class: 'muted' }, 'Cargando…'));
+  root.append(h('h2', null, 'Semana tipo'),
+    h('ul', { class: 'list' }, (p.week || []).map((w) => h('li', null, h('b', null, w.when), h('span', null, w.what)))));
+  for (const sec of p.sections || [])
+    root.append(h('h2', null, sec.title), h('ul', { class: 'list' }, sec.items.map((t) => h('li', null, t))));
+  if (p.updated) root.append(h('p', { class: 'small muted' }, `Rutina actualizada el ${fmtDate(p.updated)}.`));
+}
+function renderAll() { renderTrain(); renderHist(); renderStretch(); renderPlan(); }
+
+/* ---------- tabs y fecha ---------- */
+function showTab(t) {
+  S.tab = t;
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  for (const id of ['train', 'hist', 'stretch', 'plan']) $('#' + id).hidden = id !== t;
+  try { localStorage.setItem('tab', t); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
+$('#date').value = S.date;
+$('#date').onchange = (e) => { if (S.touched) save(); S.date = e.target.value || today(); if (S.day) loadSession(); renderTrain(); };
+try { const t = localStorage.getItem('tab'); if (t && t !== 'train') showTab(t); } catch (e) {}
+
+/* ---------- datos: se guardan en este móvil ---------- */
+const PLAN = {"updated": "2026-12-15", "coachNote": "Rodilla derecha: búlgara con 7,5 kg y bajando solo hasta donde no moleste la rótula. Al terminar, toca «Enviar a Ester» y pégamelo en el chat.", "stretchIntro": "10 minutos después de cada sesión. Sin rebotes y respirando lento; tensión de 6 sobre 10, nunca dolor. Toca el botón para lanzar el temporizador.", "days": [{"id": "A", "name": "Pierna + espalda", "title": "Día A · Pierna + espalda", "intro": "40 min con el calentamiento. Indispensable.", "blocks": [{"label": "", "rest": 60, "items": [{"id": "A-neg", "name": "Negativas de dominada", "short": "Negativas", "target": "3×3", "sets": 3, "reps": "3", "load": null, "count": "reps", "note": "Sube de un salto desde el cajón y baja despacio en 4-5 s."}]}, {"label": "", "rest": 90, "items": [{"id": "A-squat", "name": "Sentadilla con barra", "short": "Sentadilla", "target": "3×10", "sets": 3, "reps": "10", "load": "kg", "count": "reps", "note": "Peso moderado: que te queden 2-3 repes en la recámara."}]}, {"label": "Superserie · 3 vueltas · descansa 1 min al acabar el par", "rest": 60, "items": [{"id": "A-bulg", "name": "Zancada búlgara con mancuernas", "short": "Búlgara", "target": "3×8/pierna", "sets": 3, "reps": "8", "load": "kg c/u", "count": "reps/pierna", "loadHint": "7,5", "note": "Con 7,5 kg c/u. Si molesta la rótula, baja menos o cámbiala por step-up a un cajón bajo."}, {"id": "A-calf", "name": "Gemelo a una pierna", "short": "Gemelo", "target": "3×12/pierna", "sets": 3, "reps": "12", "load": "kg", "count": "reps/pierna", "note": "Sin peso o con una mancuerna en la mano."}]}, {"label": "", "rest": 60, "items": [{"id": "A-row", "name": "Remo con barra", "short": "Remo barra", "target": "3×8", "sets": 3, "reps": "8", "load": "kg", "count": "reps"}]}]}, {"id": "B", "name": "Peso muerto + tren sup.", "title": "Día B · Peso muerto + tren superior", "intro": "40 min con el calentamiento. Indispensable.", "blocks": [{"label": "", "rest": 90, "items": [{"id": "B-pull", "name": "Dominada con goma", "short": "Dominada goma", "target": "4×3", "sets": 4, "reps": "3", "load": "goma kg", "loadHint": "35", "count": "reps", "note": "Para con 1 en la recámara. Cuando hagas 4×5 limpias, pasa a una goma más fina."}]}, {"label": "", "rest": 90, "items": [{"id": "B-dl", "name": "Peso muerto con barra", "short": "Peso muerto", "target": "3×8", "sets": 3, "reps": "8", "load": "kg", "count": "reps", "note": "Peso moderado, espalda neutra. 2-3 repes en la recámara."}]}, {"label": "Superserie · 3 vueltas · descansa 1 min al acabar el par", "rest": 60, "items": [{"id": "B-bench", "name": "Press banca con mancuernas", "short": "Press banca", "target": "3×10", "sets": 3, "reps": "10", "load": "kg c/u", "count": "reps"}, {"id": "B-lat", "name": "Jalón al pecho en polea", "short": "Jalón", "target": "3×10", "sets": 3, "reps": "10", "load": "kg", "count": "reps"}]}, {"label": "Superserie · 3 vueltas · descansa 1 min al acabar el par", "rest": 60, "items": [{"id": "B-hip", "name": "Hip thrust con barra", "short": "Hip thrust", "target": "3×10", "sets": 3, "reps": "10", "load": "kg", "count": "reps"}, {"id": "B-ring", "name": "Remo invertido en anillas", "short": "Remo anillas", "target": "3×8", "sets": 3, "reps": "8", "load": null, "count": "reps", "note": "Cuanto más tumbada, más difícil."}]}]}, {"id": "C", "name": "Repaso opcional", "title": "Día C · Repaso opcional", "optional": true, "intro": "Unos 25 min. Circuito de 3 vueltas, 1-2 min de descanso entre vueltas. Si hoy toca bici, escalada o correr, sáltatelo.", "blocks": [{"label": "Circuito · 3 vueltas · descansa 1-2 min entre vueltas", "rest": 90, "items": [{"id": "C-neg", "name": "Negativas de dominada", "short": "Negativas", "target": "2", "sets": 3, "reps": "2", "load": null, "count": "reps"}, {"id": "C-swing", "name": "KB swings", "short": "KB swings", "target": "12", "sets": 3, "reps": "12", "load": "kg", "loadHint": "16", "count": "reps"}, {"id": "C-push", "name": "Flexiones", "short": "Flexiones", "target": "10", "sets": 3, "reps": "10", "load": null, "count": "reps", "note": "Con las rodillas apoyadas si hace falta."}, {"id": "C-step", "name": "Step-ups al cajón", "short": "Step-ups", "target": "10/pierna", "sets": 3, "reps": "10", "load": "kg c/u", "count": "reps/pierna"}, {"id": "C-pogo", "name": "Saltitos de gemelo", "short": "Saltitos", "target": "20", "sets": 3, "reps": "20", "load": null, "count": "reps"}, {"id": "C-farmer", "name": "Paseo del granjero", "short": "Granjero", "target": "30 s", "sets": 3, "reps": "30", "load": "kg c/u", "count": "seg"}]}]}, {"id": "R", "name": "Carrera", "title": "Carrera", "intro": "Rodaje suave a ritmo de poder charlar (por ahora, 6:45-7:15 min/km). Apunta km y tiempo.", "blocks": [{"label": "", "rest": 0, "items": [{"id": "R-run", "name": "Carrera", "short": "Carrera", "target": "", "sets": 1, "reps": "50:00", "load": "km", "count": "tiempo (min)", "fmt": "run", "note": "Tiempo en mm:ss o h:mm:ss. Calculo yo el ritmo."}]}]}], "stretches": [{"name": "Gemelo en la pared, rodilla estirada", "how": "Manos en la pared, pierna de atrás estirada y talón al suelo.", "seconds": 30, "sides": 2}, {"name": "Gemelo en la pared, rodilla doblada", "how": "Igual, pero doblando un poco la rodilla de atrás (sóleo).", "seconds": 30, "sides": 2}, {"name": "Flexor de cadera", "how": "Zancada con la rodilla de atrás en el suelo; aprieta el glúteo y lleva la cadera adelante.", "seconds": 45, "sides": 2}, {"name": "Isquios", "how": "Tumbada boca arriba, pierna estirada hacia arriba con una goma o toalla en el pie.", "seconds": 45, "sides": 2}, {"name": "Cuádriceps", "how": "Tumbada de lado, lleva el talón al glúteo.", "seconds": 30, "sides": 2}, {"name": "Glúteo en forma de 4", "how": "Boca arriba, tobillo sobre la rodilla contraria y acerca las piernas al pecho.", "seconds": 45, "sides": 2}, {"name": "Dorsal", "how": "De rodillas, codos en el banco y deja caer el pecho hacia el suelo.", "seconds": 45, "sides": 1}, {"name": "Pecho", "how": "Antebrazo en el rack con el brazo a 90° y gira el cuerpo hacia el otro lado.", "seconds": 30, "sides": 2}], "week": [{"when": "Lunes", "what": "Día A"}, {"when": "Miércoles", "what": "Carrera de 5-8 km"}, {"when": "Jueves", "what": "Día B"}, {"when": "Viernes o sábado", "what": "Día C (opcional), o bici o escalada"}, {"when": "Domingo", "what": "Tirada larga de 8-12 km, suave (a ritmo de charla)"}], "sections": [{"title": "Reglas", "items": ["La escalada cuenta como día de dominadas: si escalas, al día siguiente te saltas la dominada.", "El día A nunca va justo antes de la tirada larga.", "En cada serie te tienen que quedar 2-3 repes en la recámara. Si las 3 series salen cómodas, sube un poco el peso."]}, {"title": "Cómo progresa la dominada", "items": ["Goma: con 4×5 limpias en la de 35 kg, pasa a una más fina y vuelve a 4×3.", "Negativas: con 3×3 bajando 5 s controlado, pasa a 3×4 o baja en 8 s.", "Cada 3 semanas, prueba una dominada sin goma."]}, {"title": "Calentamiento", "items": ["3 min de remo suave.", "2 min de movilidad: círculos de cadera, balanceos de pierna y círculos de brazos."]}]};
+const KEY = 'cuaderno.sessions.v1';
+function readAll() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function writeAll(all) { localStorage.setItem(KEY, JSON.stringify(all)); refresh(); }
+function refresh() {
+  S.sessions = Object.entries(readAll()).map(([id, data]) => ({ id, data }))
+    .sort((a, b) => b.data.date.localeCompare(a.data.date) || b.id.localeCompare(a.id));
+  renderHist();
+}
+S.db = { doc: (path) => {
+  const id = path.split('/')[1];
+  return {
+    set: async (body) => { const all = readAll(); all[id] = body; writeAll(all); },
+    delete: async () => { const all = readAll(); delete all[id]; writeAll(all); },
+  };
+} };
+
+/* ---------- enviar a Ester, importar y copia ---------- */
+function summary(d) {
+  const byId = Object.fromEntries(allItems().map((i) => [i.id, i]));
+  const day = S.plan.days.find((x) => x.id === d.day);
+  const lines = Object.entries(d.log || {}).filter(([, a]) => filled(a).length)
+    .map(([id, a]) => `${byId[id]?.short || id}: ${filled(a).map((e) => fmtEntry(byId[id] || {}, e)).join(' · ')}`);
+  return [`${day?.name || d.day} · ${fmtDate(d.date)}`, ...lines,
+    d.feel ? `Sensación: ${FEEL[d.feel - 1]}` : '', d.notes ? `Notas: ${d.notes}` : ''].filter(Boolean).join('\n');
+}
+async function sendText(text, btn) {
+  if (navigator.share) {
+    try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copiado: pégalo en el chat'; return; } catch (e) {}
+  btn.replaceWith(h('textarea', { readonly: true, value: text }));
+}
+function histTools() {
+  const box = h('div', { class: 'import', hidden: true });
+  const area = h('textarea', { placeholder: 'Pega aquí el código que te pase Ester' });
+  const msg = h('p', { class: 'small muted' });
+  box.append(area, h('button', { class: 'primary', onclick: () => {
+    try {
+      const add = JSON.parse(area.value), all = readAll(); let n = 0;
+      for (const [id, d] of Object.entries(add))
+        if (d && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && d.day && d.log) { all[id] = d; n++; }
+      writeAll(all); msg.textContent = `Importados ${n} entrenos.`;
+    } catch (e) { msg.textContent = 'Ese código no es válido. Cópialo entero otra vez.'; }
+  } }, 'Importar'), msg);
+  const week = h('button', { class: 'ghost', onclick: () => {
+    const recent = S.sessions.filter((s) => daysAgo(s.data.date) <= 7);
+    sendText(recent.length ? recent.map((s) => summary(s.data)).join('\n\n') : 'Esta semana no he apuntado nada.', week);
+  } }, 'Enviar la semana a Ester');
+  const backup = h('button', { class: 'ghost', onclick: () => sendText(JSON.stringify(readAll()), backup) }, 'Copia de seguridad');
+  const imp = h('button', { class: 'ghost', onclick: () => { box.hidden = !box.hidden; } }, 'Importar');
+  return h('div', { class: 'import' }, h('div', { class: 'tools' }, week, imp, backup), box);
+}
+
+S.plan = PLAN;
+refresh();
+renderAll();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
