@@ -38,8 +38,15 @@ struct Activity: Codable, Equatable, Identifiable {
         }
     }
 
-    var title: String {
-        name?.isEmpty == false ? name! : ["run": "Carrera", "bike": "Bici", "strength": "Fuerza"][sport.rawValue] ?? "Actividad"
+    var title: String { name?.isEmpty == false ? name! : Self.defaultTitle(sport) }
+
+    static func defaultTitle(_ sport: Sport) -> String {
+        switch sport {
+        case .run: "Carrera"
+        case .bike: "Bici"
+        case .strength: "Fuerza"
+        case .other: "Actividad"
+        }
     }
 }
 

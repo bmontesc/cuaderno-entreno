@@ -18,6 +18,7 @@ struct SettingsView: View {
                     NavigationLink("Objetivos (\(model.data.goals.count))") { GoalList() }
                 }
                 CorosSection()
+                HealthSection()
                 importSection
                 Section {
                     Button("Exportar copia de seguridad") { Share.text(model.backupText()) }
@@ -134,5 +135,37 @@ private struct CorosSection: View {
                 + "contraseña se guardan solo en el llavero de este iPhone. Usa una conexión no oficial: si COROS "
                 + "cambia su web, puede dejar de funcionar.")
         }
+    }
+}
+
+/// Apple Salud: solo si la app se compiló con HEALTHKIT = YES.
+private struct HealthSection: View {
+    @Environment(AppModel.self) private var model
+    @State private var on = false
+
+    var body: some View {
+        Section {
+            if HealthSync.isCompiled {
+                Toggle("Sincronizar con Salud", isOn: $on)
+                    .disabled(!HealthSync.isAvailable)
+                    .onChange(of: on) { _, value in
+                        if value != model.healthOn { Task { await model.setHealth(value); on = model.healthOn } }
+                    }
+                    .accessibilityIdentifier("salud")
+                if on {
+                    Button("Leer Salud ahora") { Task { await model.syncHealth() } }
+                }
+            } else {
+                Text("Esta copia de la app se instaló sin Apple Salud. En el README se explica cómo activarlo.")
+                    .font(.subheadline)
+            }
+            if !model.healthMessage.isEmpty { Text(model.healthMessage).font(.footnote).foregroundStyle(Theme.muted) }
+        } header: {
+            Text("Apple Salud")
+        } footer: {
+            Text("Lee las carreras, salidas en bici y entrenos de fuerza que tu reloj guarda en Salud, y guarda en "
+                + "Salud los entrenos de fuerza que terminas aquí (si el reloj no los grabó ya).")
+        }
+        .onAppear { on = model.healthOn }
     }
 }

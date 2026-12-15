@@ -97,6 +97,32 @@ final class MainFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Rodaje suave demasiado rápido"].exists)
     }
 
+    /// Apple Salud: pedir permiso (solo si la app se compiló con HEALTHKIT = YES).
+    func testHealthPermission() throws {
+        app.launchEnvironment["CUADERNO_CARPETA"] = try exampleCopy()
+        app.launchEnvironment["CUADERNO_HOY"] = "2026-12-17"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Hola, Marta Ejemplo"].waitForExistence(timeout: 8))
+        tab("Ajustes", shot: nil)
+        let toggle = app.switches["salud"]
+        scrollTo(toggle)
+        guard toggle.exists else { throw XCTSkip("Compilada sin Apple Salud (HEALTHKIT = NO)") }
+        shot("16-ajustes-coros-salud")
+        toggle.switches.firstMatch.tap()
+        let allowAll = app.cells["UIA.Health.AuthSheet.AllCategoryButton"]
+        if !allowAll.waitForExistence(timeout: 10) {
+            shot("17-debug")
+            try? app.debugDescription.write(toFile: dir + "/salud-debug.txt", atomically: true, encoding: .utf8)
+            XCTFail("No sale la hoja de permisos de Salud")
+        }
+        shot("17-salud-permiso")
+        XCTAssertTrue(app.staticTexts["¿Permitir que Cuaderno acceda a los datos de la app Salud?"].exists)
+        app.swipeUp()
+        shot("18-salud-permiso-escritura")
+        // «Continuar» es de una hoja del sistema que XCUITest no puede pulsar en el simulador:
+        // aquí se comprueba que se pide el permiso con nuestros textos; la lectura se prueba en HealthTests.
+    }
+
     // MARK: - Ayudas
 
     private var dir: String { ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] ?? NSTemporaryDirectory() }

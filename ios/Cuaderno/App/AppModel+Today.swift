@@ -129,6 +129,7 @@ extension AppModel {
         fillSuggestions()
         current?.finishedAt = Format.timestamp()
         saveNow()
+        if let s = current { Task { await saveFinishedToHealth(s) } }
     }
 
     func summaryToSend() -> String {

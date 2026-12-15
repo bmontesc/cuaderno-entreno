@@ -14,7 +14,7 @@ No tiene nada de una persona concreta: cualquiera puede instalarla, elegir su pr
 - **Notas**: mensajes libres para tu coach.
 - **Ajustes**: carpeta de datos, perfil, objetivos, importar de la web antigua y copia de seguridad.
 
-Próxima fase: Apple Salud (fase C). Con más de 5 pestañas, iOS agrupa Insights, Notas y Ajustes en «Más».
+Con más de 5 pestañas, iOS agrupa Insights, Notas y Ajustes en «Más».
 
 ## Conectar COROS (opcional)
 
@@ -62,6 +62,18 @@ Necesitas un Mac con **Xcode** (gratis en la App Store), tu **Apple ID** (no hac
 
 Con un Apple ID gratis la app caduca a los 7 días (tus datos no se pierden: están en tu carpeta). Para renovarla: conecta el iPhone, abre el proyecto en Xcode y pulsa **▶**. **No borres la app** del iPhone; si lo haces, solo tendrás que volver a elegir la carpeta.
 
+## Apple Salud (opcional)
+
+La app puede leer de Salud las carreras, salidas en bici y entrenos de fuerza que guarda tu reloj (rellena la sesión del día y añade duración y FC media, igual que con COROS) y guardar en Salud los entrenos de fuerza que terminas en el cuaderno (si el reloj no los grabó ya). Si tienes COROS conectado y además en Salud, no cuenta dos veces la misma actividad.
+
+**Está desactivada al instalar.** Con un Apple ID gratis no está claro que Apple permita el permiso de Salud. Así la primera instalación funciona seguro. Para probarla:
+
+1. En Xcode, pulsa **Cuaderno** (icono azul) → target **Cuaderno** → **Build Settings**, busca **HEALTHKIT** y cámbialo de **NO** a **YES**.
+2. Pulsa **▶**. Si Xcode da un error de firma que menciona **HealthKit**, tu cuenta gratis no lo permite: vuelve a poner **NO** y pulsa **▶** otra vez. La app funciona igual sin Salud.
+3. En la app: **Más → Ajustes → Apple Salud → Sincronizar con Salud**. iOS te preguntará qué datos compartir; pulsa **Activar todo** y **Continuar**.
+
+**Que COROS escriba en Salud:** en la app **COROS** del iPhone, ve a **Perfil → Ajustes → Aplicaciones de terceros → Salud** (el nombre exacto puede cambiar según la versión) y actívalo. Luego, en la app **Salud** → tu foto → **Apps** → **COROS**, permite que escriba **Entrenos** y **Frecuencia cardiaca**.
+
 ## Pasar los entrenos de la web antigua
 
 En la web: **Historial → Copia de seguridad** y copia el texto. En la app: **Ajustes → Importar de la web antigua**, **Pegar** e **Importar**. Los ejercicios importados llevan los ids de la web (`B-dl`…); el coach puede darles nombre en `library/exercises.json`.
@@ -71,4 +83,5 @@ En la web: **Historial → Copia de seguridad** y copia el texto. En la app: **A
 - Proyecto generado con [XcodeGen](https://github.com/yonaskolb/XcodeGen) desde `project.yml` (`xcodegen generate`). El `.xcodeproj` va incluido.
 - `Template/`: lo que se copia a una carpeta nueva (`COACH.md`, `schemas/`, `rules.json`, catálogo). `Examples/`: datos de una usuaria ficticia para la semana 2026-W51.
 - Tests: `xcodebuild test -project Cuaderno.xcodeproj -scheme Cuaderno -destination 'platform=iOS Simulator,name=iPhone 17'`. Los de interfaz guardan capturas en `SCREENSHOT_DIR` (pásalo como `TEST_RUNNER_SCREENSHOT_DIR`). `CUADERNO_CARPETA` y `CUADERNO_HOY` fijan carpeta y fecha en pruebas.
+- `HEALTHKIT` (YES/NO) en `project.yml` elige `Cuaderno/Entitlements/Health-YES|NO.entitlements` y la condición `HEALTH_YES`.
 - Sin capacidades de pago: ni push, ni App Groups, ni iCloud (la carpeta se elige con el selector de documentos y se recuerda con un marcador de seguridad).
