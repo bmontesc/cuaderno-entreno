@@ -1,0 +1,63 @@
+{
+  "id": "2026-11-19-jue-b",
+  "date": "2026-11-19",
+  "week": "2026-W47",
+  "planSession": "jue-b",
+  "type": "strength",
+  "variant": "normal",
+  "title": "Fuerza B",
+  "exercises": [
+    {
+      "id": "negativas",
+      "name": "Negativas",
+      "load": null,
+      "count": "seg",
+      "sets": [
+        {
+          "load": "",
+          "count": "6",
+          "done": true
+        },
+        {
+          "load": "",
+          "count": "6",
+          "done": true
+        },
+        {
+          "load": "",
+          "count": "6",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "peso-muerto",
+      "name": "Peso muerto",
+      "load": "kg",
+      "count": "reps",
+      "sets": [
+        {
+          "load": "65",
+          "count": "6",
+          "done": true
+        },
+        {
+          "load": "65",
+          "count": "6",
+          "done": true
+        },
+        {
+          "load": "65",
+          "count": "6",
+          "done": true
+        }
+      ]
+    }
+  ],
+  "feel": 3,
+  "notes": "",
+  "startedAt": "2026-11-19T17:00:00.000Z",
+  "finishedAt": "2026-11-19T17:55:00.000Z",
+  "updatedAt": "2026-11-19T17:55:00.000Z",
+  "source": "app"
+}

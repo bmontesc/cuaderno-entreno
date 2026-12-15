@@ -1,0 +1,158 @@
+{
+  "templates": [
+    {
+      "id": "A",
+      "title": "Fuerza A · Pierna + espalda",
+      "blocks": [
+        {
+          "rest": 90,
+          "items": [
+            {
+              "exercise": "dominada-goma",
+              "sets": 4,
+              "reps": "4",
+              "load": "35",
+              "coach": "Para con 1 en la recámara."
+            }
+          ]
+        },
+        {
+          "rest": 90,
+          "items": [
+            {
+              "exercise": "sentadilla",
+              "sets": 3,
+              "reps": "10",
+              "load": "40"
+            }
+          ]
+        },
+        {
+          "label": "Superserie · 3 vueltas",
+          "rest": 60,
+          "items": [
+            {
+              "exercise": "bulgara",
+              "sets": 3,
+              "reps": "8",
+              "load": "7,5"
+            },
+            {
+              "exercise": "gemelo",
+              "sets": 3,
+              "reps": "12",
+              "load": "8"
+            }
+          ]
+        },
+        {
+          "rest": 60,
+          "items": [
+            {
+              "exercise": "remo-barra",
+              "sets": 3,
+              "reps": "8",
+              "load": "35"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Fuerza B · Peso muerto + tren superior",
+      "blocks": [
+        {
+          "rest": 90,
+          "items": [
+            {
+              "exercise": "negativas",
+              "sets": 3,
+              "reps": "6",
+              "coach": "Baja en 6 s; si llegas a 8 s, avísame."
+            }
+          ]
+        },
+        {
+          "rest": 120,
+          "items": [
+            {
+              "exercise": "peso-muerto",
+              "sets": 3,
+              "reps": "6",
+              "load": "65"
+            }
+          ]
+        },
+        {
+          "label": "Superserie · 3 vueltas",
+          "rest": 60,
+          "items": [
+            {
+              "exercise": "press-banca",
+              "sets": 3,
+              "reps": "10",
+              "load": "12"
+            },
+            {
+              "exercise": "jalon",
+              "sets": 3,
+              "reps": "10",
+              "load": "45"
+            }
+          ]
+        },
+        {
+          "label": "Superserie · 3 vueltas",
+          "rest": 60,
+          "items": [
+            {
+              "exercise": "hip-thrust",
+              "sets": 3,
+              "reps": "10",
+              "load": "60"
+            },
+            {
+              "exercise": "plancha",
+              "sets": 3,
+              "reps": "40"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Fuerza C · Circuito corto",
+      "blocks": [
+        {
+          "label": "Circuito · 3 vueltas · 90 s entre vueltas",
+          "rest": 90,
+          "items": [
+            {
+              "exercise": "flexiones",
+              "sets": 3,
+              "reps": "10"
+            },
+            {
+              "exercise": "step-up",
+              "sets": 3,
+              "reps": "10",
+              "load": "8"
+            },
+            {
+              "exercise": "puente-gluteo",
+              "sets": 3,
+              "reps": "12"
+            },
+            {
+              "exercise": "plancha",
+              "sets": 3,
+              "reps": "30"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

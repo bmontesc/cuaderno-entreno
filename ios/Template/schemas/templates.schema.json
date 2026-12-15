@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "templates.schema.json",
+  "title": "library/templates.json: rutinas reutilizables",
+  "type": "object",
+  "properties": {
+    "templates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "\"Superserie · 3 vueltas\""
+                },
+                "rest": {
+                  "type": "integer",
+                  "description": "Descanso en segundos al acabar el bloque"
+                },
+                "rounds": {
+                  "type": "integer"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "exercise": {
+                        "type": "string",
+                        "description": "id del catálogo"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "sets": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "reps": {
+                        "type": "string",
+                        "description": "Repeticiones o segundos prescritos, como texto: \"8\""
+                      },
+                      "load": {
+                        "type": "string",
+                        "description": "Carga prescrita como texto con coma decimal: \"57,5\""
+                      },
+                      "rest": {
+                        "type": "integer"
+                      },
+                      "note": {
+                        "type": "string"
+                      },
+                      "coach": {
+                        "type": "string",
+                        "description": "Comentario del coach para este ejercicio"
+                      }
+                    },
+                    "required": [
+                      "exercise",
+                      "sets"
+                    ]
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "blocks"
+        ]
+      }
+    }
+  },
+  "required": [
+    "templates"
+  ]
+}

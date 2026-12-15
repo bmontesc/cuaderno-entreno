@@ -1,0 +1,18 @@
+{
+  "id": "2026-11-15-dom-tirada",
+  "date": "2026-11-15",
+  "week": "2026-W46",
+  "planSession": "dom-tirada",
+  "type": "run",
+  "variant": "normal",
+  "title": "Tirada larga",
+  "exercises": [],
+  "feel": 2,
+  "notes": "",
+  "startedAt": "2026-11-15T17:00:00.000Z",
+  "finishedAt": "2026-11-15T17:55:00.000Z",
+  "updatedAt": "2026-11-15T17:55:00.000Z",
+  "source": "app",
+  "distanceKm": 6.5,
+  "time": "41:05"
+}

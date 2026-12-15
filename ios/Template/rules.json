@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "defaultVariant": "normal",
+  "variantRules": [
+    {"id": "rodilla", "when": {"painZone": "rodilla", "painAtLeast": 3}, "variants": ["rodilla", "suave"],
+     "why": "Rodilla con dolor {dolor}/10: versión que cuida la rodilla."},
+    {"id": "bici", "when": {"wantsBike": true}, "types": ["run"], "variants": ["bici"],
+     "why": "Has pedido bici esta semana: cambio la carrera por bici."},
+    {"id": "dolor", "when": {"painAtLeast": 5}, "variants": ["suave"],
+     "why": "Dolor {dolor}/10 en {zona}: hoy versión suave."},
+    {"id": "regla", "when": {"period": true}, "variants": ["regla", "suave"],
+     "why": "Tienes la regla: hoy versión suave."},
+    {"id": "energia", "when": {"energyAtMost": 2}, "variants": ["suave"],
+     "why": "Energía baja ({energia}/5): versión suave."},
+    {"id": "sueno", "when": {"sleepAtMost": 2}, "variants": ["suave"],
+     "why": "Has dormido mal ({sueno}/5): recuperas peor, versión suave."}
+  ],
+  "insights": {
+    "weeklyKmRampMax": 0.12,
+    "easyRunZoneCeiling": 2,
+    "streakMinWeeks": 3,
+    "lowSleepAtMost": 2,
+    "lowSleepDays": 3
+  }
+}

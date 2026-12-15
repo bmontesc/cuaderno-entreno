@@ -1,0 +1,245 @@
+{
+  "week": "2026-W51",
+  "start": "2026-12-14",
+  "updatedAt": "2026-12-13T19:00:00.000Z",
+  "note": "Semana de carga normal. Prioridad: la tirada larga del domingo y no forzar la rodilla.",
+  "days": [
+    {
+      "date": "2026-12-14",
+      "sessions": [
+        {
+          "id": "w51-lun-a",
+          "type": "strength",
+          "title": "Fuerza A",
+          "reason": "Fuerza de pierna al principio de la semana, lejos de la tirada larga.",
+          "variants": {
+            "normal": {
+              "template": "A"
+            },
+            "suave": {
+              "template": "A",
+              "reason": "Mismo entreno con 2 series por ejercicio y un 10 % menos de carga.",
+              "setsFactor": 0.67,
+              "loadFactor": 0.9
+            },
+            "rodilla": {
+              "template": "A",
+              "reason": "Sin flexión profunda de rodilla: la búlgara pasa a step-up bajo y la sentadilla a puente de glúteo.",
+              "replace": {
+                "bulgara": "step-up",
+                "sentadilla": "puente-gluteo"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "sessions": [
+        {
+          "id": "w51-mar-rodaje",
+          "type": "run",
+          "title": "Rodaje suave",
+          "reason": "Base aeróbica para el 10K.",
+          "variants": {
+            "normal": {
+              "target": {
+                "minutes": 40,
+                "zone": 2
+              }
+            },
+            "suave": {
+              "reason": "Más corto y en zona 1-2.",
+              "target": {
+                "minutes": 28,
+                "zone": 2,
+                "description": "Rodaje muy suave, puedes caminar en las cuestas."
+              }
+            },
+            "rodilla": {
+              "type": "bike",
+              "reason": "La bici no carga la rodilla como el impacto de correr.",
+              "target": {
+                "minutes": 40,
+                "zone": 2,
+                "description": "Bici llana, cadencia alta (85-90 rpm)."
+              }
+            },
+            "bici": {
+              "type": "bike",
+              "reason": "Has pedido bici esta semana.",
+              "target": {
+                "minutes": 52,
+                "zone": 2,
+                "description": "Bici en zona 2."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "sessions": [
+        {
+          "id": "w51-mie-movilidad",
+          "type": "mobility",
+          "title": "Movilidad",
+          "reason": "Recuperar entre días de fuerza.",
+          "variants": {
+            "normal": {
+              "stretches": [
+                {
+                  "name": "Gemelo en la pared",
+                  "how": "Pierna de atrás estirada, talón al suelo.",
+                  "seconds": 30,
+                  "sides": 2
+                },
+                {
+                  "name": "Flexor de cadera",
+                  "how": "Rodilla de atrás en el suelo, aprieta el glúteo.",
+                  "seconds": 45,
+                  "sides": 2
+                },
+                {
+                  "name": "Isquios con goma",
+                  "how": "Boca arriba, pierna estirada hacia arriba.",
+                  "seconds": 45,
+                  "sides": 2
+                },
+                {
+                  "name": "Dorsal en el banco",
+                  "how": "De rodillas, codos en el banco, deja caer el pecho.",
+                  "seconds": 45,
+                  "sides": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "sessions": [
+        {
+          "id": "w51-jue-b",
+          "type": "strength",
+          "title": "Fuerza B",
+          "reason": "Peso muerto y dominadas: tu objetivo de la dominada estricta.",
+          "variants": {
+            "normal": {
+              "template": "B"
+            },
+            "suave": {
+              "template": "B",
+              "reason": "Mismo entreno con 2 series por ejercicio y un 10 % menos de carga.",
+              "setsFactor": 0.67,
+              "loadFactor": 0.9
+            },
+            "rodilla": {
+              "template": "B",
+              "reason": "Sin flexión profunda de rodilla: la búlgara pasa a step-up bajo y la sentadilla a puente de glúteo.",
+              "replace": {
+                "bulgara": "step-up",
+                "sentadilla": "puente-gluteo"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "sessions": [
+        {
+          "id": "descanso",
+          "type": "rest",
+          "title": "Descanso",
+          "reason": "Descanso de verdad: paseo si apetece.",
+          "variants": {
+            "normal": {}
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "sessions": [
+        {
+          "id": "w51-sab-c",
+          "type": "strength",
+          "title": "Fuerza C",
+          "reason": "Opcional: solo si te apetece.",
+          "variants": {
+            "normal": {
+              "template": "C"
+            },
+            "suave": {
+              "template": "C",
+              "reason": "Mismo entreno con 2 series por ejercicio y un 10 % menos de carga.",
+              "setsFactor": 0.67,
+              "loadFactor": 0.9
+            },
+            "rodilla": {
+              "template": "C",
+              "reason": "Sin flexión profunda de rodilla: la búlgara pasa a step-up bajo y la sentadilla a puente de glúteo.",
+              "replace": {
+                "bulgara": "step-up",
+                "sentadilla": "puente-gluteo"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "sessions": [
+        {
+          "id": "w51-dom-tirada",
+          "type": "run",
+          "title": "Tirada larga",
+          "reason": "La sesión clave para el 10K.",
+          "variants": {
+            "normal": {
+              "target": {
+                "minutes": 60,
+                "km": 9,
+                "zone": 2,
+                "description": "9 km a ritmo de charla; últimos 2 km algo más alegres si vas bien."
+              }
+            },
+            "suave": {
+              "reason": "Más corto y en zona 1-2.",
+              "target": {
+                "minutes": 42,
+                "zone": 2,
+                "description": "Rodaje muy suave, puedes caminar en las cuestas."
+              }
+            },
+            "rodilla": {
+              "type": "bike",
+              "reason": "La bici no carga la rodilla como el impacto de correr.",
+              "target": {
+                "minutes": 60,
+                "zone": 2,
+                "description": "Bici llana, cadencia alta (85-90 rpm)."
+              }
+            },
+            "bici": {
+              "type": "bike",
+              "reason": "Has pedido bici esta semana.",
+              "target": {
+                "minutes": 78,
+                "zone": 2,
+                "description": "Bici en zona 2."
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

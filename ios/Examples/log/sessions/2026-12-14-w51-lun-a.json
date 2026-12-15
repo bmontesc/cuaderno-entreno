@@ -1,0 +1,137 @@
+{
+  "id": "2026-12-14-w51-lun-a",
+  "date": "2026-12-14",
+  "week": "2026-W51",
+  "planSession": "w51-lun-a",
+  "type": "strength",
+  "variant": "normal",
+  "title": "Fuerza A",
+  "exercises": [
+    {
+      "id": "dominada-goma",
+      "name": "Dominada goma",
+      "load": "goma kg",
+      "count": "reps",
+      "sets": [
+        {
+          "load": "25",
+          "count": "5",
+          "done": true
+        },
+        {
+          "load": "25",
+          "count": "5",
+          "done": true
+        },
+        {
+          "load": "25",
+          "count": "5",
+          "done": true
+        },
+        {
+          "load": "25",
+          "count": "5",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "sentadilla",
+      "name": "Sentadilla",
+      "load": "kg",
+      "count": "reps",
+      "sets": [
+        {
+          "load": "40",
+          "count": "10",
+          "done": true
+        },
+        {
+          "load": "40",
+          "count": "10",
+          "done": true
+        },
+        {
+          "load": "40",
+          "count": "10",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "bulgara",
+      "name": "Búlgara",
+      "load": "kg c/u",
+      "count": "reps/pierna",
+      "sets": [
+        {
+          "load": "7,5",
+          "count": "8",
+          "done": true
+        },
+        {
+          "load": "7,5",
+          "count": "8",
+          "done": true
+        },
+        {
+          "load": "7,5",
+          "count": "8",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "gemelo",
+      "name": "Gemelo",
+      "load": "kg",
+      "count": "reps/pierna",
+      "sets": [
+        {
+          "load": "8",
+          "count": "12",
+          "done": true
+        },
+        {
+          "load": "8",
+          "count": "12",
+          "done": true
+        },
+        {
+          "load": "8",
+          "count": "12",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "remo-barra",
+      "name": "Remo",
+      "load": "kg",
+      "count": "reps",
+      "sets": [
+        {
+          "load": "35",
+          "count": "8",
+          "done": true
+        },
+        {
+          "load": "35",
+          "count": "8",
+          "done": true
+        },
+        {
+          "load": "35",
+          "count": "8",
+          "done": true
+        }
+      ]
+    }
+  ],
+  "feel": 3,
+  "notes": "La rodilla bien con la búlgara corta.",
+  "startedAt": "2026-12-14T17:00:00.000Z",
+  "finishedAt": "2026-12-14T17:55:00.000Z",
+  "updatedAt": "2026-12-14T17:55:00.000Z",
+  "source": "app"
+}

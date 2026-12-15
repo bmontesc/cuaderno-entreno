@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "goals.schema.json",
+  "title": "goals.json: objetivos",
+  "type": "object",
+  "properties": {
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "run",
+              "strength",
+              "skill",
+              "consistency",
+              "bike",
+              "other"
+            ]
+          },
+          "metric": {
+            "type": "string",
+            "description": "race_time | e1rm | reps_at_load | milestones | sessions_per_week | weekly_minutes | otro"
+          },
+          "target": {
+            "type": "number",
+            "description": "race_time en segundos; e1rm en kg; reps_at_load en repeticiones; sessions_per_week; weekly_minutes"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Fecha AAAA-MM-DD"
+          },
+          "distanceKm": {
+            "type": "number",
+            "description": "Distancia de la carrera (race_time)"
+          },
+          "longRunKm": {
+            "type": "number",
+            "description": "Tirada larga que hay que alcanzar"
+          },
+          "load": {
+            "type": "number",
+            "description": "Carga fija (reps_at_load)"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ids de library/exercises.json"
+          },
+          "activity": {
+            "type": "object",
+            "properties": {
+              "sport": {
+                "enum": [
+                  "run",
+                  "bike"
+                ]
+              },
+              "minKm": {
+                "type": "number"
+              }
+            },
+            "required": []
+          },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "done": {
+                  "type": "boolean"
+                },
+                "rule": {
+                  "type": "object",
+                  "properties": {
+                    "exercise": {
+                      "type": "string"
+                    },
+                    "loadAtMost": {
+                      "type": "number"
+                    },
+                    "loadAtLeast": {
+                      "type": "number"
+                    },
+                    "countAtLeast": {
+                      "type": "number"
+                    },
+                    "setsAtLeast": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "exercise"
+                  ],
+                  "description": "Hito conseguido si en un entreno hay setsAtLeast series que cumplen carga y repeticiones/segundos."
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ]
+            },
+            "description": "Ordenados de más fácil a más difícil"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "done"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category"
+        ]
+      }
+    }
+  },
+  "required": [
+    "goals"
+  ]
+}
