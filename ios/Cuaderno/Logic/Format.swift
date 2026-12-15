@@ -42,6 +42,12 @@ enum Format {
         return f.string(from: date)
     }
 
+    static func parseTimestamp(_ s: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f.date(from: s) ?? ISO8601DateFormatter().date(from: s)
+    }
+
     static func clock(_ seconds: Int) -> String { "\(seconds / 60):\(pad(seconds % 60))" }
 
     private static func pad(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }

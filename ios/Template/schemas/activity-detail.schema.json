@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "activity-detail.schema.json",
+  "title": "coros/activities/<id>.json: detalle de una actividad (lo escribe la app)",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "splits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "meters": {
+            "type": "number"
+          },
+          "seconds": {
+            "type": "number"
+          },
+          "avgHR": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "meters",
+          "seconds"
+        ]
+      }
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "zone",
+          "seconds"
+        ]
+      }
+    },
+    "track": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "description": "[latitud, longitud] en grados"
+    },
+    "fetchedAt": {
+      "type": "string",
+      "description": "Marca de tiempo ISO 8601 (toISOString)"
+    }
+  },
+  "required": [
+    "id"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-15-w51-mar-rodaje",
+  "date": "2026-12-15",
+  "week": "2026-W51",
+  "planSession": "w51-mar-rodaje",
+  "type": "run",
+  "variant": "normal",
+  "title": "Rodaje suave",
+  "exercises": [],
+  "feel": 3,
+  "notes": "Iba con prisa, me salió rápido.",
+  "startedAt": "2026-12-15T17:00:00.000Z",
+  "finishedAt": "2026-12-15T17:55:00.000Z",
+  "updatedAt": "2026-12-15T17:55:00.000Z",
+  "source": "app",
+  "distanceKm": 6,
+  "time": "36:40",
+  "watch": {
+    "source": "coros",
+    "id": "40000820261215",
+    "seconds": 2200,
+    "avgHR": 156,
+    "distanceKm": 6
+  }
+}

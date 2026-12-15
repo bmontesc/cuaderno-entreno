@@ -117,8 +117,41 @@
     "source": {
       "enum": [
         "app",
-        "v0"
+        "v0",
+        "coros"
       ]
+    },
+    "watch": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "enum": [
+            "coros",
+            "salud"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "seconds": {
+          "type": "integer"
+        },
+        "avgHR": {
+          "type": "integer"
+        },
+        "maxHR": {
+          "type": "integer"
+        },
+        "distanceKm": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "source",
+        "id",
+        "seconds"
+      ],
+      "description": "Lo que grabó el reloj"
     }
   },
   "required": [

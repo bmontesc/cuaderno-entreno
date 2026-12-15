@@ -17,6 +17,7 @@ struct SettingsView: View {
                     }
                     NavigationLink("Objetivos (\(model.data.goals.count))") { GoalList() }
                 }
+                CorosSection()
                 importSection
                 Section {
                     Button("Exportar copia de seguridad") { Share.text(model.backupText()) }
@@ -89,5 +90,49 @@ private struct GoalList: View {
             }
         }
         .navigationTitle("Objetivos")
+    }
+}
+
+/// La cuenta de COROS: se guarda solo en el llavero de este iPhone.
+private struct CorosSection: View {
+    @Environment(AppModel.self) private var model
+    @State private var email = ""
+    @State private var password = ""
+    @State private var region = CorosClient.Region.eu
+    @State private var busy = false
+
+    var body: some View {
+        Section {
+            if let saved = model.corosEmail {
+                LabeledContent("Cuenta", value: saved)
+                Button(model.corosSyncing ? "Descargando…" : "Descargar ahora") { Task { await model.syncCoros(force: true) } }
+                    .disabled(model.corosSyncing)
+                Button("Borrar mi cuenta de COROS de este iPhone", role: .destructive) { model.forgetCoros() }
+            } else {
+                TextField("Correo de COROS", text: $email)
+                    .keyboardType(.emailAddress).textContentType(.username)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                SecureField("Contraseña de COROS", text: $password).textContentType(.password)
+                Picker("Región de la cuenta", selection: $region) {
+                    ForEach(CorosClient.Region.allCases, id: \.self) { Text($0.name).tag($0) }
+                }
+                Button(busy ? "Comprobando…" : "Guardar y probar") {
+                    busy = true
+                    Task {
+                        await model.saveCoros(email: email, password: password, region: region)
+                        if model.corosEmail != nil { password = "" }
+                        busy = false
+                    }
+                }
+                .disabled(email.isEmpty || password.isEmpty || busy)
+            }
+            if !model.corosMessage.isEmpty { Text(model.corosMessage).font(.footnote).foregroundStyle(Theme.muted) }
+        } header: {
+            Text("COROS")
+        } footer: {
+            Text("Descarga tus actividades (solo lectura) a la carpeta coros/, para ti y para tu coach. El correo y la "
+                + "contraseña se guardan solo en el llavero de este iPhone. Usa una conexión no oficial: si COROS "
+                + "cambia su web, puede dejar de funcionar.")
+        }
     }
 }

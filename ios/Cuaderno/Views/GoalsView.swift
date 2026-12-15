@@ -40,7 +40,9 @@ private struct GoalCard: View {
     private var detail: some View {
         let d = model.data
         switch goal.category {
-        case .run: RunGoalView(goal: goal, status: GoalProgress.run(goal, log: d.logbook, today: model.today))
+        case .run:
+            RunGoalView(goal: goal, status: GoalProgress.run(goal, log: d.logbook, today: model.today),
+                        easyPace: GoalProgress.paceAtHR(d.logbook, zone: d.profile?.hrZones?.first { $0.zone == 2 }))
         case .strength: StrengthGoalView(goal: goal, points: GoalProgress.strength(goal, log: d.logbook))
         case .skill: MilestoneLadder(states: GoalProgress.milestones(goal, log: d.logbook))
         case .consistency:
@@ -54,6 +56,7 @@ private struct GoalCard: View {
 private struct RunGoalView: View {
     var goal: Goal
     var status: GoalProgress.RunStatus
+    var easyPace: [GoalProgress.Point]
 
     var body: some View {
         let target = goal.target ?? 0
@@ -85,7 +88,20 @@ private struct RunGoalView: View {
             }
         }
         WeeklyBars(points: status.weeklyKm, unit: "km", target: nil)
-        Text("Ritmo a igual FC: hace falta la FC del reloj (llega con COROS).").font(.footnote).foregroundStyle(Theme.muted)
+        if easyPace.count > 1 {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Ritmo en zona 2 (min/km): si baja, mejoras").font(.caption).foregroundStyle(Theme.muted)
+                Chart(easyPace) { p in
+                    LineMark(x: .value("Fecha", Format.day(p.date) ?? Date()), y: .value("min/km", p.value / 60))
+                    PointMark(x: .value("Fecha", Format.day(p.date) ?? Date()), y: .value("min/km", p.value / 60))
+                }
+                .chartYScale(domain: .automatic(includesZero: false))
+                .frame(height: 130)
+            }
+        } else {
+            Text("Ritmo a igual FC: aparece cuando haya carreras en zona 2 con la FC del reloj.")
+                .font(.footnote).foregroundStyle(Theme.muted)
+        }
     }
 
     private func stat(_ label: String, _ value: String, good: Bool) -> some View {

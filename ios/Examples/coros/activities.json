@@ -1,0 +1,113 @@
+{
+  "activities": [
+    {
+      "id": "40000820261215",
+      "sport": "run",
+      "sportType": 100,
+      "name": "Rodaje suave",
+      "start": "2026-12-15T08:30:00.000Z",
+      "date": "2026-12-15",
+      "seconds": 2200,
+      "distanceKm": 6,
+      "avgHR": 156,
+      "maxHR": 174
+    },
+    {
+      "id": "40000720261213",
+      "sport": "run",
+      "sportType": 100,
+      "name": "Tirada larga",
+      "start": "2026-12-13T08:30:00.000Z",
+      "date": "2026-12-13",
+      "seconds": 3045,
+      "distanceKm": 8,
+      "avgHR": 141,
+      "maxHR": 159
+    },
+    {
+      "id": "40000620261206",
+      "sport": "run",
+      "sportType": 100,
+      "name": "Tirada larga",
+      "start": "2026-12-06T08:30:00.000Z",
+      "date": "2026-12-06",
+      "seconds": 3930,
+      "distanceKm": 10,
+      "avgHR": 143,
+      "maxHR": 161
+    },
+    {
+      "id": "40000520261129",
+      "sport": "run",
+      "sportType": 100,
+      "name": "Tirada larga",
+      "start": "2026-11-29T08:30:00.000Z",
+      "date": "2026-11-29",
+      "seconds": 2650,
+      "distanceKm": 7,
+      "avgHR": 142,
+      "maxHR": 160
+    },
+    {
+      "id": "40000420261122",
+      "sport": "run",
+      "sportType": 100,
+      "name": "Tirada larga",
+      "start": "2026-11-22T08:30:00.000Z",
+      "date": "2026-11-22",
+      "seconds": 3580,
+      "distanceKm": 9,
+      "avgHR": 144,
+      "maxHR": 162
+    },
+    {
+      "id": "40000320261115",
+      "sport": "run",
+      "sportType": 100,
+      "name": "Tirada larga",
+      "start": "2026-11-15T08:30:00.000Z",
+      "date": "2026-11-15",
+      "seconds": 2465,
+      "distanceKm": 6.5,
+      "avgHR": 143,
+      "maxHR": 161
+    },
+    {
+      "id": "40000220261108",
+      "sport": "run",
+      "sportType": 100,
+      "name": "Tirada larga",
+      "start": "2026-11-08T08:30:00.000Z",
+      "date": "2026-11-08",
+      "seconds": 3200,
+      "distanceKm": 8,
+      "avgHR": 144,
+      "maxHR": 162
+    },
+    {
+      "id": "40000120261101",
+      "sport": "run",
+      "sportType": 100,
+      "name": "Tirada larga",
+      "start": "2026-11-01T08:30:00.000Z",
+      "date": "2026-11-01",
+      "seconds": 2790,
+      "distanceKm": 7,
+      "avgHR": 145,
+      "maxHR": 163
+    },
+    {
+      "id": "40000020261025",
+      "sport": "run",
+      "sportType": 100,
+      "name": "Tirada larga",
+      "start": "2026-10-25T08:30:00.000Z",
+      "date": "2026-10-25",
+      "seconds": 2412,
+      "distanceKm": 6,
+      "avgHR": 146,
+      "maxHR": 164
+    }
+  ],
+  "updatedAt": "2026-12-15T19:00:00.000Z"
+}

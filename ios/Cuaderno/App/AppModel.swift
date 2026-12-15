@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-enum Tab: String { case today, week, goals, notes, settings }
+enum Tab: String { case today, week, goals, activities, insights, notes, settings }
 
 /// Estado de la app: la carpeta de datos, lo leído de ella y el entreno abierto.
 @MainActor @Observable
@@ -13,6 +13,13 @@ final class AppModel {
     var syncMessage = ""
     var tab: Tab = .today
     let timer = RestTimer()
+
+    // COROS
+    var corosEmail: String? = Keychain().load()?.email
+    var corosSyncing = false
+    var corosMessage = ""
+    var corosLastSync: Date?
+    var corosSession: URLSession = .shared
 
     // Hoy
     var today = AppModel.currentDay()
@@ -101,6 +108,7 @@ final class AppModel {
         reload()
         let time = Date().formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
         syncMessage = (["Sincronizado a las \(time)."] + warnings).joined(separator: "\n")
+        await syncCoros()
     }
 
     func reload() {

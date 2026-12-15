@@ -8,7 +8,8 @@ import Foundation
 /// Los registros (log/) los escribe solo la app, así que siempre gana la copia del iPhone.
 struct Repository: Sendable {
     static let rootFiles = ["profile.json", "goals.json", "rules.json", "COACH.md"]
-    static let dirs = ["plan", "coach", "library", "log/sessions", "log/checkins", "log/notes", "schemas"]
+    static let dirs = ["plan", "coach", "library", "log/sessions", "log/checkins", "log/notes", "schemas", "coros",
+                              "coros/activities"]
     private static let pendingFile = ".pendientes.json"
 
     var folder: FolderStore?

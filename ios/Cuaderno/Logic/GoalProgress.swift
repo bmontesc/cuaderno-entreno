@@ -49,6 +49,17 @@ enum GoalProgress {
             daysLeft: goal.deadline.map { -Format.daysAgo($0, today: today) })
     }
 
+    /// Ritmo (s/km) de las carreras con la FC media dentro de una zona: si baja, mejoras la forma aeróbica.
+    static func paceAtHR(_ log: Logbook, zone: Profile.HRZone?) -> [Point] {
+        guard let zone else { return [] }
+        return log.sessions.reversed().compactMap { s in
+            guard s.type == .run, let hr = s.watch?.avgHR, hr >= zone.min, hr <= zone.max,
+                  let km = s.distanceKm, km > 0, let t = s.time else { return nil }
+            let min = Format.minutes(t)
+            return min > 0 && min.isFinite ? Point(date: s.date, label: "Ritmo", value: min * 60 / km) : nil
+        }
+    }
+
     // MARK: - Fuerza
 
     /// Epley: 1RM ≈ carga × (1 + reps / 30).

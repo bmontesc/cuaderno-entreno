@@ -9,10 +9,21 @@ No tiene nada de una persona concreta: cualquiera puede instalarla, elegir su pr
 - **Hoy**: check-in del día (energía, sueño, regla, dolor, motivación, si te apetece bici). Con eso la app elige la versión de la sesión (normal, suave, rodilla, bici…) siguiendo `rules.json` y te dice por qué en una línea. Luego apuntas cada serie: en gris sale lo que manda el plan y, si dejas un campo vacío, se guarda eso. Temporizador de descanso, terminar y compartir el resumen.
 - **Semana**: el plan día a día, con lo hecho, lo no hecho y lo cambiado, y los textos del coach.
 - **Objetivos**: carrera (previsión de tiempo, tirada larga, km por semana), fuerza (1RM estimado), habilidades (escalera de hitos que avanza sola con tus registros), constancia y bici, con gráficas.
+- **Actividades**: tus carreras y salidas en bici de COROS, con el recorrido en el mapa, parciales con FC por km y tiempo en zonas.
+- **Insights**: avisos automáticos según `rules.json` (subidas de km demasiado fuertes, rodajes suaves con la FC alta, noches malas, rachas, récords, si llegas a tiempo a cada objetivo) y los textos del coach.
 - **Notas**: mensajes libres para tu coach.
 - **Ajustes**: carpeta de datos, perfil, objetivos, importar de la web antigua y copia de seguridad.
 
-Próximas fases: actividades de COROS con mapas e ideas automáticas (fase B), y Apple Salud (fase C).
+Próxima fase: Apple Salud (fase C). Con más de 5 pestañas, iOS agrupa Insights, Notas y Ajustes en «Más».
+
+## Conectar COROS (opcional)
+
+1. En la app: **Más → Ajustes → COROS**. Escribe el correo y la contraseña de tu cuenta de COROS, elige la región (**Europa** si tu cuenta es europea) y pulsa **Guardar y probar**.
+2. La contraseña se guarda **solo en el llavero de este iPhone**: no va a la carpeta ni a ningún otro sitio.
+3. A partir de ahí, cada vez que abres la app (como mucho cada 30 minutos) descarga lo nuevo a la carpeta `coros/` (para ti y para tu coach), rellena la carrera o la bici del día si no la apuntaste y añade duración y FC media a tus entrenos.
+4. Para quitarla: **Borrar mi cuenta de COROS de este iPhone**.
+
+Usa una conexión no oficial con la web de COROS Training Hub (solo lectura). Si COROS cambia su web, puede dejar de funcionar; el resto de la app sigue igual.
 
 ## La carpeta de datos
 
