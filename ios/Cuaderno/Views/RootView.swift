@@ -4,6 +4,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var reduce
 
     var body: some View {
         Group {
@@ -14,6 +15,14 @@ struct RootView: View {
             }
         }
         .tint(Theme.accent)
+        .overlay(alignment: .bottom) {
+            UndoToast().padding(.bottom, 58)
+                .animation(Motion.snappy(reduce), value: model.undo)
+        }
+        .overlay {
+            if let c = model.celebration { CelebrationView(c: c).transition(.opacity) }
+        }
+        .animation(Motion.snappy(reduce), value: model.celebration)
         .onChange(of: phase) { _, now in
             if now == .active {
                 model.today = AppModel.currentDay()
@@ -34,6 +43,7 @@ struct RootView: View {
             Screen { NotesView() }.tabItem { Label("Notas", systemImage: "text.bubble") }.tag(Tab.notes)
             SettingsView().tabItem { Label("Ajustes", systemImage: "gearshape") }.tag(Tab.settings)
         }
+        .sheet(item: $model.skipping) { SkipSheet(s: $0) }
     }
 }
 

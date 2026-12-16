@@ -1,42 +1,95 @@
 import SwiftUI
 
-/// Hoy: check-in, la variante que toca (y por qué) y la sesión para apuntar.
+/// Hoy: la semana en una tira, lo que quedó pendiente y la sesión del día (check-in, variante y
+/// series).
 struct TodayView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @State private var choosing = false
 
     var body: some View {
+        @Bindable var model = model
         header
-        if let text = model.data.coachTexts.first(where: { $0.id == "mensaje.md" })?.text {
-            DisclosureGroup {
-                MarkdownText(text: text).padding(.top, 6)
-            } label: {
-                Eyebrow(text: "Mensaje del coach")
+        if let schedule = model.schedule {
+            WeekStrip(schedule: schedule)
+            if model.dayShown != model.today {
+                DayPanel(date: model.dayShown).transition(.opacity)
+            } else {
+                today
             }
-            .card()
-        }
-        let sessions = model.todaySessions
-        if sessions.isEmpty {
-            Text(model.data.plan(forDate: model.today) == nil
-                 ? "No hay plan para esta semana. Pide a tu coach que escriba plan/\(Format.week(model.today)).json."
-                 : "Hoy no hay nada planificado. ¡Descansa!")
-                .foregroundStyle(Theme.muted)
         } else {
-            if sessions.count > 1 { picker(sessions) }
-            CheckinCard()
-            if let r = model.resolved, r.type != .rest {
-                VariantCard(resolved: r)
-                SessionRunner(resolved: r)
-                FinishCard()
-            } else if let p = model.selected {
-                Text(p.reason ?? "Descanso.").card()
-            }
+            EmptyState(symbol: "square.stack.3d.up.slash", title: "La semana está en blanco",
+                       text: "Cuando tu coach escriba plan/\(model.week).json, aquí verás cada día.")
+            coachMessage
         }
+        Color.clear.frame(height: 0)
+            .sheet(isPresented: $choosing) { AlternativesSheet() }
+            .sensoryFeedback(.selection, trigger: model.changeTick)
+            .sensoryFeedback(.selection, trigger: model.dayShown)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Eyebrow(text: Format.date(model.today))
+            Text(Format.weekday(model.today).capitalized).font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.muted)
             Text(model.data.profile.map { "Hola, \($0.name)" } ?? "Hoy").font(Theme.display(34))
+        }
+    }
+
+    @ViewBuilder private var coachMessage: some View {
+        if let text = model.data.coachTexts.first(where: { $0.id == "mensaje.md" })?.text {
+            DisclosureGroup {
+                MarkdownText(text: text).padding(.top, 6)
+            } label: {
+                Text("Mensaje del coach").font(.headline)
+            }
+            .card()
+        }
+    }
+
+    @ViewBuilder private var today: some View {
+        let leftovers = model.leftovers
+        if let first = leftovers.first, model.current?.hasData != true {
+            LeftoverBanner(s: first, more: leftovers.count - 1).transition(Motion.rise(reduce))
+        }
+        coachMessage
+        let sessions = model.todaySessions
+        if sessions.isEmpty || sessions.allSatisfy({ $0.type == .rest }) {
+            restDay(sessions.first)
+        } else {
+            if sessions.count > 1 { picker(sessions) }
+            CheckinCard()
+            if let r = model.resolved {
+                VariantCard(resolved: r, choose: { choosing = true })
+                SessionRunner(resolved: r)
+                FinishCard()
+            }
+        }
+        skippedToday
+    }
+
+    /// Día sin entreno: descanso o lo que se saltó, y la opción de adelantar algo.
+    @ViewBuilder private func restDay(_ rest: PlanSession?) -> some View {
+        let skipped = !model.todayScheduled.filter(\.skipped).isEmpty
+        EmptyState(symbol: skipped ? "forward.end" : "moon.zzz",
+                   title: skipped ? "Hoy te lo saltas" : "Hoy toca descansar",
+                   text: rest?.reason
+                       ?? (skipped ? "Mañana más." : "Descansar también es entrenar."))
+        if !model.alternatives.isEmpty {
+            Button("Me apetece entrenar: elegir sesión") { choosing = true }
+                .buttonStyle(GhostButtonStyle())
+                .accessibilityIdentifier("elegir-sesion")
+        }
+    }
+
+    @ViewBuilder private var skippedToday: some View {
+        let list = model.todayScheduled.filter(\.skipped)
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Saltadas hoy").font(.headline)
+                ForEach(list) { SessionLine(s: $0) }
+            }
+            .card()
         }
     }
 
@@ -45,14 +98,16 @@ struct TodayView: View {
             HStack(spacing: 8) {
                 ForEach(sessions) { s in
                     let on = model.selected?.id == s.id
-                    Button { model.select(s.id) } label: {
+                    Button {
+                        withAnimation(Motion.snappy(reduce)) { model.select(s.id) }
+                    } label: {
                         Label(s.title, systemImage: s.type.symbol)
                             .padding(.horizontal, 14).frame(minHeight: 44)
                             .foregroundStyle(on ? Theme.bg : Theme.ink)
                             .background(on ? Theme.ink : Theme.surface, in: .capsule)
                             .overlay(Capsule().stroke(Theme.line))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressStyle())
                 }
             }
         }
@@ -63,6 +118,7 @@ struct TodayView: View {
 private struct VariantCard: View {
     @Environment(AppModel.self) private var model
     var resolved: ResolvedSession
+    var choose: () -> Void
 
     var body: some View {
         let plan = resolved.plan
@@ -90,8 +146,30 @@ private struct VariantCard: View {
             if let reason = plan.reason { Text("Coach: \(reason)").font(.subheadline).foregroundStyle(Theme.muted) }
             if let reason = resolved.reason { Text(reason).font(.subheadline).foregroundStyle(Theme.muted) }
             Text(model.saveStatus).font(.footnote).foregroundStyle(Theme.muted)
+            actions
         }
         .card()
+        .overlay(alignment: .leading) {
+            UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 12)
+                .fill(Theme.plate(resolved.type)).frame(width: 6)
+        }
+    }
+
+    /// Hacer otra sesión, moverla o saltarla. Solo si aún no se ha empezado.
+    @ViewBuilder private var actions: some View {
+        let mine = model.todayScheduled.first { $0.id == resolved.plan.id }
+        if let s = mine, model.canMove(s) {
+            HStack(spacing: 8) {
+                if !model.alternatives.isEmpty {
+                    Button("Hacer otra", action: choose).buttonStyle(ChipStyle(filled: false))
+                        .accessibilityIdentifier("hacer-otra")
+                }
+                Menu { SessionActions(s: s) } label: { Text("Mover o saltar") }
+                    .buttonStyle(ChipStyle(filled: false))
+                    .accessibilityIdentifier("mover-hoy")
+            }
+            .padding(.top, 4)
+        }
     }
 }
 

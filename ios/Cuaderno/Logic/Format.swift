@@ -144,8 +144,27 @@ enum Format {
     /// "lunes 14" para la vista de la semana.
     static func weekday(_ iso: String) -> String {
         guard let d = day(iso) else { return iso }
-        let names = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
-        return "\(names[calendar.component(.weekday, from: d) - 1]) \(calendar.component(.day, from: d))"
+        return "\(dayName(iso)) \(calendar.component(.day, from: d))"
+    }
+
+    private static let dayNames = [
+        "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado",
+    ]
+
+    /// "martes".
+    static func dayName(_ iso: String) -> String {
+        guard let d = day(iso) else { return iso }
+        return dayNames[calendar.component(.weekday, from: d) - 1]
+    }
+
+    /// "M" (lunes L, martes M, miércoles X…), como en los calendarios en español.
+    static func dayLetter(_ iso: String) -> String {
+        guard let d = day(iso) else { return "" }
+        return ["D", "L", "M", "X", "J", "V", "S"][calendar.component(.weekday, from: d) - 1]
+    }
+
+    static func dayNumber(_ iso: String) -> String {
+        day(iso).map { String(calendar.component(.day, from: $0)) } ?? ""
     }
 
     private static func or(_ s: String) -> String { s.isEmpty ? "?" : s }

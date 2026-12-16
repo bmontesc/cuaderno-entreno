@@ -18,6 +18,7 @@ Lee este archivo entero antes de tocar nada. Los esquemas exactos están en `sch
 | `log/sessions/*.json` | app | Entrenos hechos. **No los edites.** |
 | `log/checkins/AAAA-MM-DD.json` | app | Check-in diario. **No los edites.** |
 | `log/notes/*.md` | app | Notas libres que te deja. |
+| `log/changes/AAAA-Www.json` | app | Sesiones de tu plan que movió de día o se saltó (y por qué). |
 | `coros/activities.json` | app | Actividades del reloj COROS (si está conectado): fecha, deporte, km, tiempo, FC media y máxima. |
 | `coros/activities/<id>.json` | app | Detalle de carreras y bici: parciales por km con FC, tiempo en zonas y recorrido GPS. |
 
@@ -29,6 +30,7 @@ La app reescribe `profile.json` y `goals.json` cuando la persona los edita en el
    - `log/checkins/`: energía, sueño (1-5), regla, dolor (zona y 0-10), motivación, si quiere bici, nota.
    - `log/sessions/`: qué hizo, qué variante eligió la app (`variant`, `variantWhy`), series (`exercises[].sets`, cargas como texto con coma: `"57,5"`), carrera o bici (`distanceKm`, `time`), sensación (`feel` 1 = Muy fácil … 5 = Muy duro) y notas.
    - `log/notes/`: lo que te quiere contar.
+   - `log/changes/`: qué sesiones movió de día o se saltó, y el motivo si lo escribió (ver abajo).
    - `goals.json` y `profile.json`.
 2. **Escribe la revisión** en `coach/AAAA-Www-revision.md` (corta: qué fue bien, qué cambia, siguiente hito). Si quieres un mensaje que se vea siempre, `coach/mensaje.md`.
 3. **Escribe el plan** de la semana siguiente en `plan/AAAA-Www.json`.
@@ -54,7 +56,7 @@ La app reescribe `profile.json` y `goals.json` cuando la persona los edita en el
 ```
 
 - `days`: los 7 días, de lunes a domingo. Un día de descanso lleva una sesión `"type": "rest"` o ninguna.
-- `id` de sesión: **único y estable** (la app guarda el registro como `<fecha>-<id>`). No lo cambies una vez publicado.
+- `id` de sesión: **único y estable** (la app guarda el registro como `<fecha en que lo hizo>-<id>`). No lo cambies una vez publicado: los cambios de `log/changes/` y los registros lo usan.
 - `type`: `strength`, `run`, `bike`, `mobility` o `rest`.
 - **Cada sesión tiene variantes** con la clave `normal` obligatoria. Las demás (`suave`, `rodilla`, `regla`, `bici`…) son las que pueda elegir `rules.json`. Así la app cambia de plan sin IA.
 - Una variante de fuerza usa `template` (de `library/templates.json`) o `blocks` propios. Puede llevar `replace` (cambiar ejercicios por id), `setsFactor` y `loadFactor`.
@@ -62,6 +64,33 @@ La app reescribe `profile.json` y `goals.json` cuando la persona los edita en el
 - En cada ejercicio, `reps` y `load` son **lo que sale en gris** en la app. Si la persona no escribe nada, se guarda eso. Escribe cargas como texto con coma decimal (`"7,5"`). `coach` es tu comentario para ese ejercicio.
 - Carrera y bici llevan `target`: `minutes`, `km`, `zone` (1-5, según `profile.hrZones`), `description` e `intervals`. Una variante puede cambiar el tipo: `{"type": "bike", "target": {...}}`.
 - Movilidad: `stretches` con `name`, `how`, `seconds` y `sides` (1 o 2).
+
+## Lo que la persona cambia de tu plan (log/changes)
+
+En la app puede mover una sesión a otro día de la misma semana, intercambiar dos sesiones o dos días, hacer hoy una sesión pendiente de otro día y saltarse una sesión con un motivo. **Tu `plan/` no se toca**: la app guarda los cambios en `log/changes/AAAA-Www.json` (uno por semana, esquema `schemas/week-changes.schema.json`) y los aplica encima del plan al leerlo.
+
+```json
+{
+  "week": "2026-W51",
+  "updatedAt": "2026-12-17T07:40:00.000Z",
+  "sessions": [
+    { "id": "w51-jue-b", "plannedDate": "2026-12-17", "date": "2026-12-19", "at": "2026-12-17T07:40:00.000Z" },
+    { "id": "w51-sab-c", "plannedDate": "2026-12-19", "date": "2026-12-17", "at": "2026-12-17T07:40:00.000Z" },
+    { "id": "w51-mie-movilidad", "plannedDate": "2026-12-16", "skipped": true, "reason": "Sin tiempo",
+      "at": "2026-12-16T20:10:00.000Z" }
+  ]
+}
+```
+
+Cómo leerlo:
+
+- Una entrada por sesión cambiada. `plannedDate` es el día en que la pusiste tú; `date`, el día al que la movió. Sin `date`, sigue en su día.
+- `skipped: true` es que no la va a hacer esta semana; `reason` es lo que te escribió (puede faltar). Una sesión saltada sigue contando como planificada en la constancia.
+- Si deshace un cambio o devuelve la sesión a su día, la entrada desaparece: el archivo es cómo queda la semana, no un historial. `at` dice cuándo fue el último cambio.
+- Solo mueve sesiones que aún no ha empezado, y siempre dentro de la misma semana ISO.
+- El registro de una sesión hecha otro día lleva la fecha en que la hizo: `log/sessions/2026-12-17-w51-sab-c.json` con `"planSession": "w51-sab-c"`. Para saber qué sesión del plan cumplió, usa `planSession`, no la fecha.
+
+Úsalo en la revisión: si mueve siempre el mismo día o se salta siempre lo mismo, cambia el plan de la semana siguiente.
 
 ## Cómo elige la app la variante (rules.json)
 
@@ -102,7 +131,7 @@ Los entrenos importados de la web v0 tienen `"source": "v0"`, `planSession` como
 
 ## Reglas de oro
 
-- Nunca borres ni edites `log/`.
+- Nunca borres ni edites `log/` (tampoco `log/changes/`).
 - Escribe JSON válido (UTF-8, comillas rectas). Si la app no entiende un archivo, lo dice en Ajustes → Carpeta, con el campo que falla.
 - Las fechas son locales, `AAAA-MM-DD`. Las semanas son ISO (empiezan en lunes).
 - Explica siempre el porqué (`reason`): la persona lo ve en la app.

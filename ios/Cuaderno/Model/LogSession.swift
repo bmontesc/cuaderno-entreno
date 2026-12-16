@@ -26,6 +26,8 @@ struct LogSession: Codable, Equatable, Identifiable {
     var watch: WatchData?
 
     var isFinished: Bool { finishedAt != nil }
+    /// Terminado o con algo apuntado: ya tiene su fecha y cuenta como hecho.
+    var hasData: Bool { isFinished || !exercises.isEmpty }
 
     func exercise(_ id: String) -> LoggedExercise? { exercises.first { $0.id == id } }
 
