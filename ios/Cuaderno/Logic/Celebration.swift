@@ -71,16 +71,14 @@ struct Celebration: Equatable, Identifiable {
         return w.done >= need
     }
 
-    /// "3.240 kg".
+    /// "1.414 kg" (con punto de miles también con 4 cifras, que es_ES no pone).
     var volumeText: String {
-        let n = NumberFormatter()
-        n.numberStyle = .decimal
-        n.locale = Locale(identifier: "es_ES")
-        n.maximumFractionDigits = 0
-        // es_ES no separa los miles con 4 cifras; aquí se lee mejor «1.414 kg».
-        n.usesGroupingSeparator = true
-        n.groupingSize = 3
-        n.groupingSeparator = "."
-        return (n.string(from: NSNumber(value: volumeKg)) ?? "\(Int(volumeKg))") + " kg"
+        let digits = String(Int(volumeKg.rounded()))
+        var out = ""
+        for (i, ch) in digits.reversed().enumerated() {
+            if i > 0, i % 3 == 0 { out.append(".") }
+            out.append(ch)
+        }
+        return String(out.reversed()) + " kg"
     }
 }

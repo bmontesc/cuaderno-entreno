@@ -133,4 +133,14 @@ struct ScheduleTests {
         #expect(Celebration.streak(weeks.dropLast() + [W(week: "c", done: 5, planned: 5)]) == 3)
         #expect(Celebration.streak([W(week: "a", done: 0, planned: 3)]) == 0)
     }
+
+    @Test func volumeHasThousandsSeparator() {
+        var c = Celebration(id: "x", title: "Fuerza", type: .strength, volumeKg: 1414, sets: 10,
+                            weekDone: 1, weekPlanned: 6, streakWeeks: 0)
+        #expect(c.volumeText == "1.414 kg")
+        c.volumeKg = 12345.6
+        #expect(c.volumeText == "12.346 kg")
+        c.volumeKg = 980
+        #expect(c.volumeText == "980 kg")
+    }
 }
