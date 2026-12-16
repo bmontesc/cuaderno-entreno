@@ -88,7 +88,8 @@ extension AppModel {
         changed()
     }
 
-    /// Marca la serie: lo vacío se rellena con lo que estaba en gris y, al acabar el bloque, descanso.
+    /// Marca la serie: lo vacío se rellena con lo que estaba en gris y, al acabar el bloque,
+    /// descanso.
     func toggleDone(_ item: ResolvedItem, _ i: Int, block: ResolvedBlock) {
         let on = !isDone(item, i)
         if on {
@@ -126,10 +127,13 @@ extension AppModel {
     // MARK: - Terminar y enviar
 
     func finish() {
+        let first = current?.isFinished == false
         fillSuggestions()
         current?.finishedAt = Format.timestamp()
         saveNow()
-        if let s = current { Task { await saveFinishedToHealth(s) } }
+        guard let s = current else { return }
+        if first { celebration = Celebration.make(s, data: data, today: today) }
+        Task { await saveFinishedToHealth(s) }
     }
 
     func summaryToSend() -> String {

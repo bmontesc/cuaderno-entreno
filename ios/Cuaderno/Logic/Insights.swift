@@ -1,6 +1,7 @@
 import Foundation
 
-/// Tarjetas automáticas con los umbrales de rules.json. Sin IA: cuentas sencillas sobre lo apuntado.
+/// Tarjetas automáticas con los umbrales de rules.json. Sin IA: cuentas sencillas sobre lo
+/// apuntado.
 struct Insight: Equatable, Identifiable {
     enum Level: Equatable { case good, info, warn }
     var id: String
@@ -52,7 +53,8 @@ enum Insights {
     }
 
     private static func plannedZone(_ s: LogSession, _ d: DataSet) -> Int? {
-        guard let id = s.planSession, let p = d.sessions(on: s.date).first(where: { $0.id == id }) else { return nil }
+        let week = d.schedule(week: Format.week(s.date))
+        guard let id = s.planSession, let p = week?.session(id)?.session else { return nil }
         return p.variants[s.variant ?? "normal"]?.target?.zone
     }
 

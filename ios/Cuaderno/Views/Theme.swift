@@ -24,8 +24,33 @@ enum Theme {
         }
     }
 
-    /// Letra estrecha y gruesa, como Barlow Condensed en la web.
-    static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .bold).width(.condensed) }
+    /// Color de disco de gimnasio por tipo de sesión: 20 kg azul, 25 kg rojo, 15 kg amarillo, 10 kg
+    /// verde.
+    static func plate(_ type: SessionType) -> Color {
+        switch type {
+        case .strength: color(0x2251C9, 0x7096F2)
+        case .run: color(0xC8322B, 0xF0726B)
+        case .bike: color(0xB88C00, 0xE9C24A)
+        case .mobility: color(0x2E8456, 0x5CC28C)
+        case .rest: color(0xA9B3BC, 0x4A5764)
+        }
+    }
+
+    /// Letra estrecha y gruesa, como Barlow Condensed en la web. Crece con el tamaño de texto del
+    /// sistema.
+    static func display(_ size: CGFloat) -> Font {
+        let style: Font.TextStyle = switch size {
+        case 34...: .largeTitle
+        case 26..<34: .title
+        case 21..<26: .title2
+        case 19..<21: .title3
+        default: .headline
+        }
+        return .system(style, weight: .bold).width(.condensed)
+    }
+
+    /// Para el número grande de la celebración.
+    static let hero = Font.system(size: 72, weight: .black).width(.compressed)
 
     private static func color(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? uiColor(dark) : uiColor(light) })

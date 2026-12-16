@@ -1,6 +1,7 @@
 import Foundation
 
-/// La carpeta de datos (iCloud Drive o donde elija la usuaria) más una copia local para usar la app sin
+/// La carpeta de datos (iCloud Drive o donde elija la usuaria) más una copia local para usar la app
+/// sin
 /// conexión. La app siempre lee de la copia; `sync()` la pone al día con la carpeta.
 ///
 /// Conflictos: lo que se escribe sin conexión queda pendiente y se sube en el siguiente `sync()`.
@@ -8,8 +9,8 @@ import Foundation
 /// Los registros (log/) los escribe solo la app, así que siempre gana la copia del iPhone.
 struct Repository: Sendable {
     static let rootFiles = ["profile.json", "goals.json", "rules.json", "COACH.md"]
-    static let dirs = ["plan", "coach", "library", "log/sessions", "log/checkins", "log/notes", "schemas", "coros",
-                              "coros/activities"]
+    static let dirs = ["plan", "coach", "library", "log/sessions", "log/checkins", "log/notes",
+                       "log/changes", "schemas", "coros", "coros/activities"]
     private static let pendingFile = ".pendientes.json"
 
     var folder: FolderStore?

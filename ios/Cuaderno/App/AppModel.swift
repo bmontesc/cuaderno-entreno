@@ -33,8 +33,24 @@ final class AppModel {
     var saveStatus = ""
     var saveTask: Task<Void, Never>?
 
+    // Semana: el día que se mira en la tira, el último cambio (para deshacer) y la celebración
+    var shownDay: String?
+    var undo: UndoStep?
+    var celebration: Celebration?
+    /// La sesión que se va a saltar (abre la hoja para escribir el motivo).
+    var skipping: ScheduledSession?
+    /// Sube con cada cambio de la semana, para los hápticos.
+    var changeTick = 0
+
     init() {
         if let url = FolderAccess.restore() { open(url) }
+    }
+
+    /// Con una carpeta ya abierta y sin sincronizar (para las pruebas).
+    init(repo: Repository, today: String) {
+        self.repo = repo
+        self.today = today
+        reload()
     }
 
     /// Hoy, salvo que las pruebas fijen otro día con CUADERNO_HOY.
@@ -86,7 +102,10 @@ final class AppModel {
         repo = Repository(folder: url)
         folderName = url.lastPathComponent
         reload()
-        Task { await sync() }
+        Task {
+            await sync()
+            if let repo { Seed.addMissingSchemas(repo) }
+        }
     }
 
     private func prepareFolder() {

@@ -9,6 +9,8 @@ struct DataSet: Equatable {
     var templates = TemplateLibrary()
     /// Por semana ISO ("2026-W51").
     var plans: [String: WeekPlan] = [:]
+    /// log/changes: lo que la persona movió o saltó, por semana ISO.
+    var changes: [String: WeekChanges] = [:]
     /// Textos del coach (coach/*.md), del más nuevo al más viejo por nombre.
     var coachTexts: [CoachNote] = []
     var logbook = Logbook()
@@ -28,6 +30,10 @@ struct DataSet: Equatable {
         d.templates = d.decode(TemplateLibrary.self, "library/templates.json", repo) ?? TemplateLibrary()
         for name in repo.list("plan") where name.hasSuffix(".json") {
             if let p = d.decode(WeekPlan.self, "plan/\(name)", repo) { d.plans[p.week] = p }
+        }
+        for name in repo.list("log/changes") where name.hasSuffix(".json") {
+            let c = d.decode(WeekChanges.self, "log/changes/\(name)", repo)
+            if let c { d.changes[c.week] = c }
         }
         d.logbook = Logbook(repo.list("log/sessions").filter { $0.hasSuffix(".json") }
             .compactMap { d.decode(LogSession.self, "log/sessions/\($0)", repo) })
@@ -72,10 +78,24 @@ struct DataSet: Equatable {
     // MARK: - Consultas
 
     func plan(forDate date: String) -> WeekPlan? { plans[Format.week(date)] }
-    func sessions(on date: String) -> [PlanSession] { plan(forDate: date)?.day(date)?.sessions ?? [] }
+
+    /// La semana con los cambios de la persona aplicados.
+    func schedule(week: String) -> WeekSchedule? {
+        plans[week].map { Schedule.build($0, changes[week]) }
+    }
+
+    /// Lo que toca ese día de verdad (con lo movido y sin lo saltado).
+    func sessions(on date: String) -> [PlanSession] {
+        scheduled(on: date).filter { !$0.skipped }.map(\.session)
+    }
+
+    func scheduled(on date: String) -> [ScheduledSession] {
+        schedule(week: Format.week(date))?.day(date)?.sessions ?? []
+    }
 }
 
-/// Cómo se escriben los JSON: legibles y con las claves ordenadas, para que el coach vea los cambios.
+/// Cómo se escriben los JSON: legibles y con las claves ordenadas, para que el coach vea los
+/// cambios.
 enum DataWriter {
     static func encode<T: Encodable>(_ value: T) throws -> Data {
         let e = JSONEncoder()
@@ -85,4 +105,5 @@ enum DataWriter {
 
     static func sessionPath(_ s: LogSession) -> String { "log/sessions/\(s.id).json" }
     static func checkinPath(_ c: Checkin) -> String { "log/checkins/\(c.date).json" }
+    static func changesPath(_ c: WeekChanges) -> String { "log/changes/\(c.week).json" }
 }

@@ -21,6 +21,16 @@ enum Seed {
         }
     }
 
+    /// Añade los esquemas nuevos de esta versión de la app a una carpeta que ya existía. No pisa
+    /// ninguno.
+    static func addMissingSchemas(_ repo: Repository) {
+        guard let root = templateRoot, let folder = repo.folder else { return }
+        for path in files(under: root) where path.hasPrefix("schemas/") && !folder.exists(path) {
+            guard let data = try? Data(contentsOf: root.appendingPathComponent(path)) else { continue }
+            try? repo.write(path, data)
+        }
+    }
+
     /// Copia los datos de ejemplo a una carpeta local (para probar la app sin datos propios).
     static func exampleFolder() throws -> URL {
         let dest = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]

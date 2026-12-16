@@ -1,13 +1,14 @@
 import Foundation
 
-/// Cómo va cada sesión del plan: hecha, cambiada, no hecha, hoy o pendiente.
+/// Cómo va cada sesión del plan: hecha, cambiada, saltada, no hecha, hoy o pendiente.
 enum SessionStatus: Equatable {
-    case done, changed(String), missed, today, pending, rest
+    case done, changed(String), skipped(String?), missed, today, pending, rest
 
     var label: String {
         switch self {
         case .done: "Hecha"
         case let .changed(how): "Cambiada (\(how))"
+        case .skipped: "Saltada"
         case .missed: "No hecha"
         case .today: "Hoy"
         case .pending: "Pendiente"
@@ -19,6 +20,7 @@ enum SessionStatus: Equatable {
         switch self {
         case .done: "checkmark.circle.fill"
         case .changed: "arrow.triangle.swap"
+        case .skipped: "forward.end"
         case .missed: "xmark.circle"
         case .today: "smallcircle.filled.circle"
         case .pending: "circle"
@@ -26,14 +28,34 @@ enum SessionStatus: Equatable {
         }
     }
 
-    static func of(_ p: PlanSession, date: String, log: Logbook, today: String) -> SessionStatus {
-        if let s = log.session(Logbook.id(date: date, planSession: p.id)), s.isFinished || s.exercises.count > 0 {
-            let variant = s.variant ?? "normal"
-            if s.type != p.type { return .changed(s.type.name.lowercased()) }
+    /// Hecha o cambiada (cuenta como hecha).
+    var isDone: Bool {
+        switch self {
+        case .done, .changed: true
+        default: false
+        }
+    }
+
+    /// El estado en el día en que toca ahora. El registro se busca en toda la semana: si se hizo
+    /// otro día, vale.
+    static func of(_ s: ScheduledSession, week: String, log: Logbook, today: String)
+        -> SessionStatus
+    {
+        let p = s.session
+        if let e = log.entry(planSession: p.id, week: week), e.hasData {
+            if e.type != p.type { return .changed(e.type.name.lowercased()) }
+            let variant = e.variant ?? "normal"
             return variant == "normal" ? .done : .changed("versión \(variant)")
         }
+        if s.skipped { return .skipped(s.reason) }
         if p.type == .rest { return .rest }
-        if date < today { return .missed }
-        return date == today ? .today : .pending
+        if s.date < today { return .missed }
+        return s.date == today ? .today : .pending
+    }
+
+    /// Sin cambios de la persona: la sesión en el día que puso el coach.
+    static func of(_ p: PlanSession, date: String, log: Logbook, today: String) -> SessionStatus {
+        let s = ScheduledSession(session: p, plannedDate: date, date: date)
+        return of(s, week: Format.week(date), log: log, today: today)
     }
 }

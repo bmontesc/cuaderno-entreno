@@ -6,7 +6,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "description": "<fecha>-<id de la sesión del plan>"
+      "description": "<fecha en que se hizo>-<id de la sesión del plan>. Si se movió de día, la fecha es la del día en que se hizo"
     },
     "date": {
       "type": "string",

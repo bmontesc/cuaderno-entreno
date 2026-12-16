@@ -6,8 +6,9 @@ No tiene nada de una persona concreta: cualquiera puede instalarla, elegir su pr
 
 ## Qué hace
 
-- **Hoy**: check-in del día (energía, sueño, regla, dolor, motivación, si te apetece bici). Con eso la app elige la versión de la sesión (normal, suave, rodilla, bici…) siguiendo `rules.json` y te dice por qué en una línea. Luego apuntas cada serie: en gris sale lo que manda el plan y, si dejas un campo vacío, se guarda eso. Temporizador de descanso, terminar y compartir el resumen.
-- **Semana**: el plan día a día, con lo hecho, lo no hecho y lo cambiado, y los textos del coach.
+- **Hoy**: arriba, la semana de lunes a domingo, con un disco por sesión (lleno si está hecha, hueco si falta, a trazos si la saltaste). Toca un día para ver sus sesiones. Puedes **mover** una sesión a otro día (arrastrándola a la tira o con «Mover a…»), **cambiarla** por otra o cambiar dos días, **hacer hoy** otra sesión pendiente, **saltarla** con un motivo para tu coach y **deshacer**. Si algo se quedó sin hacer, Hoy te lo propone. Tu coach ve los cambios en `log/changes/`; su plan no se toca.
+- Check-in del día (energía, sueño, regla, dolor, motivación, si te apetece bici). Con eso la app elige la versión de la sesión (normal, suave, rodilla, bici…) siguiendo `rules.json` y te dice por qué en una línea. Luego apuntas cada serie: en gris sale lo que manda el plan y, si dejas un campo vacío, se guarda eso. Temporizador de descanso, terminar y compartir el resumen.
+- **Semana**: el plan día a día, con lo hecho, lo no hecho, lo movido y lo saltado, y los textos del coach.
 - **Objetivos**: carrera (previsión de tiempo, tirada larga, km por semana), fuerza (1RM estimado), habilidades (escalera de hitos que avanza sola con tus registros), constancia y bici, con gráficas.
 - **Actividades**: tus carreras y salidas en bici de COROS, con el recorrido en el mapa, parciales con FC por km y tiempo en zonas.
 - **Insights**: avisos automáticos según `rules.json` (subidas de km demasiado fuertes, rodajes suaves con la FC alta, noches malas, rachas, récords, si llegas a tiempo a cada objetivo) y los textos del coach.

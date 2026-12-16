@@ -26,6 +26,13 @@ struct Logbook: Equatable {
 
     static func id(date: String, planSession: String) -> String { "\(date)-\(planSession)" }
 
+    /// El registro de una sesión del plan en esa semana, sea cual sea el día en que se hizo.
+    /// Si hay varios (por ejemplo, uno vacío de antes de moverla), gana el que tiene datos.
+    func entry(planSession: String, week: String) -> LogSession? {
+        let all = sessions.filter { $0.planSession == planSession && Format.week($0.date) == week }
+        return all.first(where: \.hasData) ?? all.first
+    }
+
     // MARK: - Última vez y propuestas
 
     /// El entreno más reciente (que no sea el abierto) donde se apuntó este ejercicio.
